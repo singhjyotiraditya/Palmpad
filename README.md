@@ -1,6 +1,6 @@
 # Palmpad
 
-Use your iPhone as a trackpad, keyboard and media remote for your Mac, over your own Wi-Fi. A small menu bar app runs on the Mac; the iPhone just opens a web page, so there is nothing to install on the phone.
+**A completely free, open source alternative to Remote Mouse.** Use your iPhone as a trackpad, keyboard and media remote for your Mac, over your own Wi-Fi. A small menu bar app runs on the Mac; the iPhone just opens a web page, so there is nothing to install on the phone.
 
 <p align="center"><img src="docs/demo.gif" width="300" alt="Switching between the Palmpad screens and moving a finger on the trackpad"></p>
 
