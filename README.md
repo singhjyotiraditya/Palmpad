@@ -16,10 +16,17 @@
 <img src="docs/keyboard.png" width="24%" alt="Keyboard screen">
 </p>
 
+<p align="center">
+<img src="docs/chrome-page.png" width="24%" alt="Chrome page: search, back and forward, and the open tabs">
+<img src="docs/vscode-page.png" width="24%" alt="VS Code page: open projects, their terminals and a running command">
+</p>
+
 *Screens shown with sample data.*
 
 - **Trackpad** with adjustable pointer speed, and an optional screen preview you can tap
-- **Apps**: switch between open apps, browser tabs and desktops
+- **Apps**: switch between open apps, browser tabs and desktops, or tap + to open any app on your Mac
+- **App pages**: hold Chrome, Slack, Claude or ChatGPT to search, switch tabs, jump to a channel or ask a question
+- **VS Code**: hold it to switch between open projects, open a recent one, close one, and run commands in each project's terminals. This needs a small helper in VS Code, which you can add from the phone; it only talks to Palmpad on your Mac, and commands and their output are encrypted
 - **Media**: play/pause, volume and video site shortcuts
 - **Keyboard**: type from the iPhone, with common shortcuts
 

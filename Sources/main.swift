@@ -62,7 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         server.onFailure = { [weak self] message in
             self?.phonesLabel.stringValue = "Could not start: \(message). Is Palmpad already running?"
         }
-        do { try server.start(port: port, loopbackOnly: false) }
+        do { try server.start(port: port, loopbackOnly: false); server.projects.start() }
         catch { server.onFailure(error.localizedDescription) }
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.refreshPermission() }
         // Shows the system prompt that adds this app to the Accessibility list.
@@ -180,6 +180,8 @@ if dryRun {
     let server = Server(input: Input(dryRun: true), token: loadToken(), page: loadPage(), icon: makeIcon())
     server.onFailure = { print("failed: \($0)"); exit(1) }
     try server.start(port: port, loopbackOnly: true)
+    // Reaches only a VS Code started for testing with the same private socket.
+    if let socket = environment["PHONEREMOTE_SOCKET"] { server.projects.start(socket: socket) }
     print("test server on http://127.0.0.1:\(port)")
     fflush(stdout)
     app.setActivationPolicy(.prohibited)

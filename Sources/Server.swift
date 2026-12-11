@@ -7,6 +7,7 @@ import Network
 final class Server {
     let input: Input
     let screen: Screen
+    let projects: Projects
     var token: String
     var onChange: () -> Void = {}
     var onFailure: (String) -> Void = { _ in }
@@ -23,9 +24,11 @@ final class Server {
     init(input: Input, token: String, page: Data, icon: Data) {
         self.input = input
         self.screen = Screen(fake: input.dryRun, position: { input.pointer })
+        self.projects = Projects(dryRun: input.dryRun)
         self.token = token
         self.page = page
         self.icon = icon
+        projects.onChange = { [weak self] in self?.shareProjects() }
     }
 
     func start(port: UInt16, loopbackOnly: Bool) throws {
@@ -76,6 +79,9 @@ final class Server {
         // Screen preview
         var capturing = false
         var frameCount: UInt32 = 0
+        var secretCount: UInt32 = 0
+        var heardCount: UInt32 = 0         // the last scrambled message from the phone
+        var lastProjects = Date.distantPast
         var lastWatched = Date.distantPast
         var sentPointer: CGPoint?
         var shown: [UInt32: CGRect] = [:]   // which part of the screen each recent picture showed
@@ -226,6 +232,53 @@ final class Server {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
                 self?.send(client, ["t": "apps", "list": Apps.list()])
             }
+        case "installed":
+            Apps.library.async { [weak self, weak client] in
+                let list = Apps.installed()
+                DispatchQueue.main.async { if let client { self?.send(client, ["t": "installed", "list": list]) } }
+            }
+        case "icons":
+            let ids = (message["ids"] as? [String] ?? []).prefix(40)
+            Apps.library.async { [weak self, weak client] in
+                let icons = Apps.icons(for: Array(ids))
+                DispatchQueue.main.async { if let client { self?.send(client, ["t": "icons", "icons": icons]) } }
+            }
+        case "open":
+            guard let id = message["id"] as? String else { return }
+            Apps.open(id: id, dryRun: input.dryRun) { [weak self, weak client] worked in
+                guard let self, let client else { return }
+                self.send(client, ["t": "opened", "id": id, "ok": worked])
+                self.send(client, ["t": "apps", "list": Apps.list()])
+            }
+        case "do":
+            guard let pid = (message["pid"] as? NSNumber)?.int32Value, let action = message["a"] as? String else { return }
+            Actions.run(pid: pid, action: action, text: message["s"] as? String ?? "", dryRun: input.dryRun) { [weak self, weak client] worked in
+                guard let self, let client else { return }
+                self.send(client, ["t": "did", "a": action, "ok": worked])
+                self.send(client, ["t": "apps", "list": Apps.list()])
+            }
+        case "page":
+            // The phone opened this app's page.
+            guard let pid = (message["pid"] as? NSNumber)?.int32Value else { return }
+            if !input.dryRun { Actions.prepare(pid: pid) }
+        case "tabs":
+            guard let pid = (message["pid"] as? NSNumber)?.int32Value else { return }
+            Actions.tabs(pid: pid, dryRun: input.dryRun) { [weak self, weak client] result in
+                guard let self, let client else { return }
+                switch result {
+                case .list(let list): self.sendSecret(client, ["t": "tabs", "list": list])
+                case .notAllowed: self.send(client, ["t": "notabs", "allowed": false])
+                case .failed: self.send(client, ["t": "notabs", "allowed": true])
+                }
+            }
+        case "tab":
+            guard let action = message["a"] as? String, let id = message["id"] as? String else { return }
+            Actions.tab(action, id: id, dryRun: input.dryRun) { [weak self, weak client] worked in
+                if let client { self?.send(client, ["t": "did", "a": "tab", "ok": worked]) }
+            }
+        case "secret":
+            guard let text = message["d"] as? String, let hidden = openSecret(client, text), hidden["t"] as? String == "projects" else { return }
+            handleProjects(client, hidden)
         case "frame":
             sendPicture(client, full: message["full"] as? Bool ?? false,
                         ratio: CGFloat((message["ratio"] as? NSNumber)?.doubleValue ?? 0.75))
@@ -243,6 +296,56 @@ final class Server {
 
     private func sign(_ text: String) -> HMAC<SHA256>.MAC {
         HMAC<SHA256>.authenticationCode(for: Data(text.utf8), using: SymmetricKey(data: Data(token.utf8)))
+    }
+
+    /// Sends a message scrambled, so others on the Wi-Fi can't read it. Used for your tabs and projects.
+    private func sendSecret(_ client: Client, _ object: [String: Any]) {
+        client.secretCount += 1
+        let number = withUnsafeBytes(of: client.secretCount.bigEndian) { Data($0) }
+        let key = SymmetricKey(data: Data(sign("secret:" + client.nonce)))
+        guard let data = try? JSONSerialization.data(withJSONObject: object),
+              let nonce = try? ChaChaPoly.Nonce(data: Data(count: 8) + number),
+              let box = try? ChaChaPoly.seal(data, using: key, nonce: nonce) else { return }
+        send(client, ["t": "secret", "d": (number + box.ciphertext + box.tag).base64EncodedString()])
+    }
+
+    /// Opens a scrambled message from the phone. Each one counts up, so a copy of an old one is refused.
+    private func openSecret(_ client: Client, _ text: String) -> [String: Any]? {
+        guard let data = Data(base64Encoded: text), data.count > 20 else { return nil }
+        let number = data.prefix(4).reduce(UInt32(0)) { $0 << 8 | UInt32($1) }
+        let key = SymmetricKey(data: Data(sign("command:" + client.nonce)))
+        guard number > client.heardCount,
+              let box = try? ChaChaPoly.SealedBox(combined: Data(count: 8) + data),
+              let opened = try? ChaChaPoly.open(box, using: key) else { return nil }
+        client.heardCount = number
+        return (try? JSONSerialization.jsonObject(with: opened)) as? [String: Any]
+    }
+
+    // MARK: VS Code
+
+    /// Commands can contain private things, so these messages are scrambled both ways.
+    private func handleProjects(_ client: Client, _ message: [String: Any]) {
+        guard let action = message["a"] as? String else { return }
+        if action == "watch" {
+            client.lastProjects = Date()
+            projects.watch()
+            return sendSecret(client, projects.status())
+        }
+        projects.handle(message) { [weak self, weak client] worked, reply in
+            guard let self, let client else { return }
+            var answer: [String: Any] = ["t": "projectDid", "a": action, "ok": worked]
+            for name in ["id", "why", "list"] { answer[name] = reply[name] }
+            if let window = message["w"] { answer["w"] = window }
+            self.sendSecret(client, answer)
+            self.sendSecret(client, self.projects.status())
+        }
+    }
+
+    private func shareProjects() {
+        let watching = clients.values.filter { $0.authed && Date().timeIntervalSince($0.lastProjects) < 8 }
+        if watching.isEmpty { return }
+        let status = projects.status()
+        watching.forEach { sendSecret($0, status) }
     }
 
     /// Takes a picture and sends it scrambled, so others on the Wi-Fi can't see the screen.

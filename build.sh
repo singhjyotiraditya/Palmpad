@@ -7,6 +7,13 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 swiftc -O -swift-version 5 -target arm64-apple-macosx14.0 Sources/*.swift -o "$APP/Contents/MacOS/Palmpad"
 cp web/index.html web/THIRD-PARTY.txt "$APP/Contents/Resources/"
+# The helper for VS Code, packed the way VS Code installs extensions.
+VERSION=$(plutil -extract version raw vscode/extension/package.json)
+rm -rf build/helper
+cp -R vscode build/helper
+sed -i '' "s/@VERSION@/$VERSION/" build/helper/extension.vsixmanifest
+(cd build/helper && zip -qrX "../Palmpad.app/Contents/Resources/palmpad-$VERSION.vsix" . -x '.*')
+rm -rf build/helper
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -19,6 +26,7 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleShortVersionString</key><string>1.1</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
+  <key>NSAppleEventsUsageDescription</key><string>Shows your open Chrome tabs on your phone, so you can switch to one or close it.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Lets your iPhone connect to this Mac as a remote.</string>
 </dict>
 </plist>

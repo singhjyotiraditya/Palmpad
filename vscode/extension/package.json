@@ -1,0 +1,13 @@
+{
+  "name": "palmpad",
+  "displayName": "Palmpad",
+  "publisher": "palmpad",
+  "version": "1.0.0",
+  "description": "Lets Palmpad on this Mac show your open projects and run commands in their terminals.",
+  "license": "MIT",
+  "engines": { "vscode": "^1.93.0" },
+  "main": "./extension.js",
+  "activationEvents": ["onStartupFinished"],
+  "extensionKind": ["ui"],
+  "capabilities": { "untrustedWorkspaces": { "supported": true }, "virtualWorkspaces": true }
+}
