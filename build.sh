@@ -1,11 +1,11 @@
 #!/bin/sh
-# Builds "Phone Remote.app" into the build folder.
+# Builds "Palmpad.app" into the build folder.
 set -e
 cd "$(dirname "$0")"
-APP="build/Phone Remote.app"
+APP="build/Palmpad.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-swiftc -O -swift-version 5 -target arm64-apple-macosx14.0 Sources/*.swift -o "$APP/Contents/MacOS/PhoneRemote"
+swiftc -O -swift-version 5 -target arm64-apple-macosx14.0 Sources/*.swift -o "$APP/Contents/MacOS/Palmpad"
 cp web/index.html "$APP/Contents/Resources/index.html"
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
@@ -13,8 +13,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key><string>local.phoneremote</string>
-  <key>CFBundleName</key><string>Phone Remote</string>
-  <key>CFBundleExecutable</key><string>PhoneRemote</string>
+  <key>CFBundleName</key><string>Palmpad</string>
+  <key>CFBundleExecutable</key><string>Palmpad</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>1.0</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>

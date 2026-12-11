@@ -60,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         buildWindow()
         server.onChange = { [weak self] in self?.refresh() }
         server.onFailure = { [weak self] message in
-            self?.phonesLabel.stringValue = "Could not start: \(message). Is Phone Remote already running?"
+            self?.phonesLabel.stringValue = "Could not start: \(message). Is Palmpad already running?"
         }
         do { try server.start(port: port, loopbackOnly: false) }
         catch { server.onFailure(error.localizedDescription) }
@@ -77,18 +77,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func buildMenu() {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = NSImage(systemSymbolName: "cursorarrow.motionlines", accessibilityDescription: "Phone Remote")
+        statusItem.button?.image = NSImage(systemSymbolName: "cursorarrow.motionlines", accessibilityDescription: "Palmpad")
         let menu = NSMenu()
         menu.addItem(withTitle: "Show QR Code", action: #selector(showWindow), keyEquivalent: "").target = self
         menu.addItem(.separator())
-        menu.addItem(withTitle: "Quit Phone Remote", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        menu.addItem(withTitle: "Quit Palmpad", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         statusItem.menu = menu
     }
 
     func buildWindow() {
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 600),
                           styleMask: [.titled, .closable], backing: .buffered, defer: false)
-        window.title = "Phone Remote"
+        window.title = "Palmpad"
         window.isReleasedWhenClosed = false
 
         let heading = NSTextField(labelWithString: "Scan with your iPhone camera")
@@ -145,7 +145,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let trusted = AXIsProcessTrusted()
         permissionLabel.stringValue = trusted
             ? "✅ Allowed to control this Mac"
-            : "⚠️ Turn on Phone Remote in Privacy & Security → Accessibility, or the phone can't control anything."
+            : "⚠️ Turn on Palmpad in Privacy & Security → Accessibility, or the phone can't control anything."
         permissionButton.isHidden = trusted
         screenButton.isHidden = CGPreflightScreenCaptureAccess()
     }

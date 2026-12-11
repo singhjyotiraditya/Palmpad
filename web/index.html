@@ -6,10 +6,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Mac Remote">
+<meta name="apple-mobile-web-app-title" content="Palmpad">
 <link rel="apple-touch-icon" href="/icon.png">
 <link rel="icon" href="/icon.png">
-<title>Mac Remote</title>
+<title>Palmpad</title>
 <style>
   :root {
     --bg:#141415; --card:#19191b; --raised:#232325; --press:#303033;
@@ -129,7 +129,7 @@
   <button id="previewToggle" class="icon trackOnly" aria-label="Show screen preview"><svg aria-hidden="true"><use href="#i-monitor"/></svg></button>
   <button id="settings" class="icon trackOnly" aria-label="Trackpad settings and gestures"><svg aria-hidden="true"><use href="#i-sliders"/></svg></button>
 </header>
-<div id="warn">Your Mac hasn't allowed control yet. On the Mac, turn on Phone Remote in System Settings → Privacy &amp; Security → Accessibility.</div>
+<div id="warn">Your Mac hasn't allowed control yet. On the Mac, turn on Palmpad in System Settings → Privacy &amp; Security → Accessibility.</div>
 
 <main>
   <section id="trackpad" class="on">
@@ -348,7 +348,7 @@ function connect() {
     else if (m.t === 'apps') showApps(m.list);
     else if (m.t === 'ptr') pointer = { x: m.x, y: m.y };
     else if (m.t === 'noscreen') {
-      note('To see your screen: on the Mac, allow Phone Remote in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen Phone Remote.');
+      note('To see your screen: on the Mac, allow Palmpad in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen Palmpad.');
       asked = 0; nextPicture(3000);
     }
     else if (m.t === 'denied') { denied = true; setStatus('Code not accepted. Scan the QR code on your Mac again.'); }
@@ -356,7 +356,7 @@ function connect() {
   ws.onclose = () => {
     if (ws !== socket) return;
     ready = false;
-    if (!denied) setStatus('Reconnecting… is Phone Remote running on your Mac?');
+    if (!denied) setStatus('Reconnecting… is Palmpad running on your Mac?');
   };
 }
 function warn(trusted) { $('warn').style.display = trusted ? 'none' : 'block'; }
