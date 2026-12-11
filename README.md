@@ -43,4 +43,4 @@ Needs the Xcode command line tools. The app is written to `build/`.
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). The bundled Hugeicons icons and Figtree font keep their own licences, in [THIRD-PARTY.txt](web/THIRD-PARTY.txt).

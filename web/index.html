@@ -2,187 +2,244 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="theme-color" content="#141415">
+<meta name="theme-color" content="#f1f2f3">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Palmpad">
 <link rel="apple-touch-icon" href="/icon.png">
 <link rel="icon" href="/icon.png">
 <title>Palmpad</title>
+<!-- Icons: Hugeicons free set, (c) 2025 Hugeicons, MIT. Font: Figtree, (c) 2022 The Figtree Project Authors, SIL Open Font License 1.1.
+     Full licence texts are in THIRD-PARTY.txt. -->
 <style>
+  @font-face { font-family:Figtree; font-weight:300 900; src:url(data:font/woff2;base64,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) format("woff2"); }
   :root {
-    --bg:#141415; --card:#19191b; --raised:#232325; --press:#303033;
-    --line:rgba(237,237,237,.08); --line2:rgba(237,237,237,.16);
-    --text:#ededed; --dim:#a1a1a6; --muted:#8a8a90; --accent:#e8a64a;
-    --good:#4cc38a; --bad:#e5484d; --ease:cubic-bezier(.22,1,.36,1);
+    --bg:#f1f2f3; --card:#fff; --press:#e4e5e8; --line:rgba(0,0,0,.1);
+    --text:#2a2a2a; --ink:#000; --muted:#6a6a6e; --good:#2f9e62; --bad:#d33f45;
+    --out:cubic-bezier(.16,1,.3,1);
   }
   * { box-sizing:border-box; margin:0; padding:0; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
   [hidden] { display:none !important; }
-  html, body { height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--text); font:15px/20px -apple-system, system-ui, sans-serif; color-scheme:dark; }
-  body { display:flex; flex-direction:column; height:100dvh; padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
-  svg { width:20px; height:20px; flex:none; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round; }
+  html, body { height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--text); font:500 15px/20px Figtree, -apple-system, system-ui, sans-serif; color-scheme:light; -webkit-font-smoothing:antialiased; }
+  body { position:relative; display:flex; flex-direction:column; height:100dvh; padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left); }
+  svg { width:24px; height:24px; flex:none; fill:none; stroke-width:1.5; }
 
-  header { display:flex; align-items:center; gap:4px; min-height:52px; padding:4px 8px 4px 16px; }
-  #dot { width:8px; height:8px; border-radius:50%; background:var(--bad); flex:none; margin-right:4px; }
+  /* Title in lower case with a full stop, and round buttons beside it. */
+  header { display:flex; align-items:center; gap:8px; min-height:80px; padding:12px 16px 12px 20px; padding-top:clamp(12px, calc(env(safe-area-inset-top) * .4), 24px); flex:none; }
+  .heading { flex:1; min-width:0; }
+  h1 { font-size:34px; line-height:36px; font-weight:700; letter-spacing:-.01em; }
+  .link { display:flex; align-items:center; gap:8px; margin-top:2px; color:var(--muted); font-size:13px; line-height:18px; }
+  #dot { width:8px; height:8px; border-radius:50%; background:var(--bad); flex:none; transition:background-color 250ms ease; }
   #dot.on { background:var(--good); }
-  #status { flex:1; min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; color:var(--dim); font-size:13px; }
-  #warn { display:none; margin:0 16px 8px; padding:12px; border-radius:12px; background:var(--raised); border:1px solid var(--accent); font-size:13px; }
+  #status { min-width:0; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; }
+  #warn { display:none; margin:0 16px 12px; padding:16px 20px; border-radius:24px; background:var(--card); font-size:14px; }
 
-  button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-width:0; min-height:56px; padding:8px 4px; font:inherit; text-align:center; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:12px; touch-action:manipulation; transition:background-color 150ms var(--ease), transform 150ms var(--ease); }
-  button:active { background:var(--press); transform:scale(.97); }
-  button:focus-visible, input:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
-  .icon { width:44px; min-height:44px; padding:0; border:0; background:none; color:var(--dim); }
-  .icon.on { color:var(--accent); }
-  body:not([data-tab="trackpad"]) .trackOnly { display:none; }
-  kbd { font:500 12px/16px -apple-system, system-ui, sans-serif; letter-spacing:.04em; min-width:20px; padding:0 4px; text-align:center; color:var(--muted); border:1px solid var(--line2); border-bottom-width:2px; border-radius:4px; }
-  .withIcon { flex-direction:row; gap:4px; }
-  .stack { display:flex; align-items:center; justify-content:center; gap:4px; }
+  button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-width:0; min-height:56px; padding:8px 4px; font:inherit; text-align:center; color:var(--text); background:var(--card); border:0; border-radius:24px; touch-action:manipulation; transition:background-color 200ms ease, color 200ms ease, transform 250ms var(--out); }
+  button:active { background:var(--press); transform:scale(.96); }
+  button:focus-visible, input:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+  .icon { width:48px; height:48px; min-height:48px; padding:0; border-radius:50%; flex:none; }
+  .icon.on { background:var(--ink); color:#fff; }
+  body:not([data-tab="trackpad"]) .trackOnly, body:not(.typing) #hideKeys { display:none; }
 
   main { flex:1; min-height:0; }
-  section { display:none; height:100%; padding:4px 16px 12px; overflow-y:auto; }
+  section { display:none; height:100%; padding:0 16px 12px; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; }
+  section::-webkit-scrollbar, #appsScroll::-webkit-scrollbar, .sheetBody::-webkit-scrollbar { display:none; }
   section.on { display:flex; flex-direction:column; gap:8px; }
+  /* Moving between screens slides the way you went, one piece after another. */
+  section.on > * { animation:enter 500ms var(--out) both; }
+  section.on > :nth-child(2) { animation-delay:40ms; }
+  section.on > :nth-child(3) { animation-delay:80ms; }
+  section.on > :nth-child(n+4) { animation-delay:120ms; }
+  @keyframes enter { from { opacity:0; transform:translateX(var(--from, 0)); } }
   .grid { display:grid; gap:8px; flex:none; }
   .two { grid-template-columns:1fr 1fr; }
   .three { grid-template-columns:1fr 1fr 1fr; }
   .four { grid-template-columns:repeat(4, 1fr); }
-  h2 { font-size:13px; font-weight:500; color:var(--dim); margin-top:12px; flex:none; }
-  h2 span { font-weight:400; color:var(--muted); }
+  h2 { font-size:17px; line-height:22px; font-weight:700; margin:12px 4px 2px; flex:none; }
+  h2:first-child { margin-top:0; }
+  h2 span { font-weight:500; font-size:13px; color:var(--muted); margin-left:4px; }
+  .label { font-size:13px; line-height:16px; max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 
-  /* Trackpad: one slab to touch, with the two clicks under it. */
-  #pad { position:relative; overflow:hidden; flex:1; min-height:160px; border-radius:20px; background:linear-gradient(#1d1d1f, var(--card)); border:1px solid var(--line); box-shadow:inset 0 1px 0 rgba(255,255,255,.07); touch-action:none; display:flex; align-items:center; justify-content:center; text-align:center; color:var(--muted); font-size:13px; padding:16px; }
-  .touch { position:absolute; left:-32px; top:-32px; width:64px; height:64px; border-radius:50%; background:rgba(237,237,237,.07); border:1px solid var(--line2); pointer-events:none; transition:opacity 220ms var(--ease); }
-  .touch.gone { opacity:0; }
-  #clicks { grid-template-columns:2fr 1fr; }
-  #clicks button { color:var(--dim); }
-  #preview { display:none; position:relative; height:42%; flex:none; border-radius:16px; overflow:hidden; background:#000; border:1px solid var(--line); touch-action:none; }
+  /* Trackpad: one large card with its two clicks inside. */
+  .slab { flex:1; min-height:220px; display:flex; flex-direction:column; border-radius:32px; background:var(--card); overflow:hidden; }
+  #pad { position:relative; overflow:hidden; flex:1; touch-action:none; display:flex; align-items:center; justify-content:center; text-align:center; }
+  #hint { display:flex; flex-direction:column; align-items:center; gap:4px; color:var(--muted); transition:opacity 250ms ease; pointer-events:none; }
+  #hint svg { width:48px; height:48px; margin-bottom:12px; color:var(--ink); stroke-width:1.25; }
+  #hint strong { font-size:20px; line-height:26px; font-weight:700; color:var(--text); }
+  #hint.gone { opacity:0; }
+  .touch { position:absolute; left:-36px; top:-36px; width:72px; height:72px; pointer-events:none; }
+  .touch::after { content:""; position:absolute; inset:0; border-radius:50%; background:rgba(0,0,0,.09); animation:press 250ms var(--out); transition:opacity 250ms ease, transform 250ms var(--out); }
+  .touch.gone::after { opacity:0; transform:scale(1.25); }
+  @keyframes press { from { opacity:0; transform:scale(.6); } }
+  #clicks { grid-template-columns:3fr 2fr; padding:12px; }
+  #clicks button { border-radius:28px; font-size:16px; font-weight:600; }
+  #clicks .main { background:var(--ink); color:#fff; }
+  #clicks .main:active { background:#3a3a3a; }
+  #clicks .other { box-shadow:inset 0 0 0 1px var(--line); }
+  #preview { display:none; position:relative; height:40%; flex:none; border-radius:32px; overflow:hidden; background:var(--card); touch-action:none; }
   #preview canvas { width:100%; height:100%; object-fit:contain; display:block; }
-  #previewNote { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:16px; color:var(--dim); font-size:13px; }
+  #previewNote { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center; padding:24px; color:var(--muted); font-size:14px; }
   .previewing #preview { display:block; }
-  .previewing #pad { min-height:96px; }
+  .previewing .slab { min-height:168px; }
   .previewing #hint { display:none; }
 
-  /* Settings sheet */
-  #sheet { position:fixed; inset:0; display:flex; flex-direction:column; justify-content:flex-end; background:rgba(0,0,0,.6); z-index:2; }
-  .panel { display:flex; flex-direction:column; gap:16px; max-height:85%; overflow-y:auto; padding:20px 16px calc(16px + env(safe-area-inset-bottom)); background:var(--raised); border-top:1px solid var(--line2); border-radius:20px 20px 0 0; animation:rise 300ms var(--ease); }
-  @keyframes rise { from { opacity:0; transform:translateY(12px); } }
-  .panel h2 { margin:0; }
-  #speedRow { display:flex; align-items:center; gap:12px; color:var(--dim); font-size:13px; }
-  #speed { flex:1; accent-color:var(--accent); height:32px; }
-  dl { display:grid; grid-template-columns:1fr auto; font-size:14px; }
-  dt, dd { padding:8px 0; border-bottom:1px solid var(--line); }
-  dt { color:var(--dim); padding-right:12px; }
-  dd { text-align:right; }
-  #sheetClose { background:var(--text); color:var(--bg); font-weight:500; min-height:48px; flex:none; }
+  /* Settings sheet: drag the top down, or tap outside, to close it. */
+  #sheet { position:absolute; inset:0; display:flex; flex-direction:column; justify-content:flex-end; background:rgba(0,0,0,0); z-index:2; transition:background-color 350ms ease; }
+  #sheet.open { background:rgba(0,0,0,.35); }
+  .panel { display:flex; flex-direction:column; max-height:92%; background:var(--bg); border-radius:36px 36px 0 0; transform:translateY(100%); transition:transform 500ms var(--out); }
+  #sheet.open .panel { transform:none; }
+  #sheet .panel.drag { transition:none; }
+  .sheetHead { display:grid; grid-template-columns:48px 1fr 48px; align-items:center; padding:24px 16px 12px; position:relative; touch-action:none; }
+  .sheetHead::before { content:""; position:absolute; top:8px; left:50%; width:36px; height:5px; margin-left:-18px; border-radius:3px; background:#c6c7ca; }
+  .sheetHead strong { grid-column:2; text-align:center; font-size:24px; line-height:28px; font-weight:700; }
+  .sheetBody { display:flex; flex-direction:column; gap:8px; min-height:0; overflow-y:auto; padding:0 16px calc(24px + env(safe-area-inset-bottom)); }
+  .group { padding:4px 20px; border-radius:28px; background:var(--card); flex:none; }
+  #speedRow { display:flex; align-items:center; gap:16px; min-height:72px; }
+  #speedRow svg { color:var(--muted); }
+  /* Stoic's progress bar: a black pill that fills behind a white knob. */
+  #speed { flex:1; min-width:0; height:32px; -webkit-appearance:none; appearance:none; border-radius:16px; border:1px solid var(--ink); outline-offset:3px; background:linear-gradient(var(--ink), var(--ink)) 0 0 / calc(15px + (100% - 30px) * var(--fill, .33)) 100% no-repeat, var(--card); }
+  #speed::-webkit-slider-thumb { -webkit-appearance:none; width:30px; height:30px; border-radius:50%; background:#fff; border:1px solid var(--ink); }
+  dl { display:grid; grid-template-columns:1fr auto; }
+  dt, dd { padding:13px 0; border-bottom:1px solid rgba(0,0,0,.07); }
+  dt { padding-right:12px; font-weight:600; }
+  dd { text-align:right; color:var(--muted); }
+  dt:last-of-type, dd:last-of-type { border:0; }
 
-  /* Apps: icons above, window controls within reach of the thumb. */
+  /* Apps: a card for each, the one in front in black. */
   #appsTab.on { overflow:hidden; }
-  #appsScroll { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:8px; }
-  #appsScroll h2 { margin-top:0; }
-  #apps { display:grid; grid-template-columns:repeat(auto-fill, minmax(88px, 1fr)); gap:8px; flex:none; }
-  #apps button { font-size:12px; line-height:16px; padding:12px 4px 8px; gap:8px; }
-  #apps button.front { background:var(--raised); border-color:var(--accent); }
-  #apps img { width:48px; height:48px; }
-  #apps span { max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
-  #appsTab .grid button { font-size:14px; min-height:60px; }
-  #desktops { grid-template-columns:1fr 1.25fr 1fr; }
+  #appsScroll { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; scrollbar-width:none; border-radius:28px; }
+  #apps { display:grid; grid-template-columns:repeat(3, 1fr); gap:8px; align-content:start; }
+  #apps button { padding:16px 8px 12px; gap:8px; border-radius:28px; }
+  #apps img { width:52px; height:52px; }
+  #apps span { font-size:13px; line-height:16px; max-width:100%; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+  #apps button.front { background:var(--ink); color:#fff; }
+  .stepper { display:grid; grid-template-columns:48px 1fr 48px; align-items:center; border-radius:32px; background:var(--card); padding:4px; }
+  .stepper span { text-align:center; font-weight:600; }
+  .stepper button { min-height:48px; border-radius:50%; }
+  .wide { flex-direction:row; gap:10px; flex:none; border-radius:32px; font-weight:600; }
 
-  /* Media: built from the bottom up, so play sits under the thumb. */
-  #media > :first-child { margin-top:auto; }
-  .six { grid-template-columns:repeat(6, 1fr); }
-  .six > :nth-child(-n+2) { grid-column:span 3; }
-  .six > :nth-child(n+3) { grid-column:span 2; }
-  #transport { grid-template-columns:1fr 1fr 88px 1fr 1fr; align-items:center; margin-top:24px; }
-  #transport button { min-height:64px; }
-  #transport #play { width:88px; height:88px; border-radius:50%; border:0; background:var(--text); color:var(--bg); }
-  #transport #play:active { background:#c9c9cc; }
-  #transport svg, .rocker svg { width:24px; height:24px; }
-  #transport #play svg { width:32px; height:32px; }
-  .rocker { display:grid; grid-template-columns:1fr 1fr 1fr; flex:none; margin-top:8px; border:1px solid var(--line); border-radius:16px; overflow:hidden; background:var(--card); }
-  .rocker button { border:0; border-radius:0; background:none; }
-  .rocker button + button { border-left:1px solid var(--line); }
-  .rocker button:active { background:var(--press); transform:none; }
+  /* Media: shortcuts above, then one black card that holds what you reach for most. */
+  .tiles button { min-height:72px; }
+  .row5 { grid-template-columns:repeat(5, 1fr); gap:0; background:var(--card); border-radius:28px; padding:4px; }
+  .row5 button { min-height:68px; background:none; }
+  .row5 button:active { background:var(--press); }
+  .deck { flex:1; min-height:232px; margin-top:8px; display:flex; flex-direction:column; border-radius:32px; background:var(--ink); color:#fff; padding:12px; }
+  .deck button { background:none; color:#fff; border-radius:50%; }
+  .deck button:active { background:#2c2c2c; }
+  #transport { flex:1; display:grid; grid-template-columns:1fr 1fr 96px 1fr 1fr; align-items:center; justify-items:center; }
+  #transport button { width:100%; max-width:60px; min-height:60px; }
+  #transport svg { width:28px; height:28px; }
+  #transport #play { width:96px; max-width:none; height:96px; background:#fff; color:#000; }
+  #transport #play:active { background:#d9d9dc; }
+  #transport #play svg { width:54px; height:36px; }
+  .rocker { display:grid; grid-template-columns:1fr 1fr 1fr; flex:none; border-radius:28px; background:#1c1c1c; }
+  .rocker button { border-radius:28px; }
+  .rocker button:active { background:#333; }
 
-  #type { -webkit-user-select:text; user-select:text; width:100%; flex:none; min-height:52px; font:inherit; font-size:17px; color:var(--text); background:var(--raised); border:1px solid var(--line2); border-radius:12px; padding:12px 16px; outline:none; }
-  #type:focus { border-color:var(--accent); }
-  #keys .grid button { min-height:48px; flex-direction:column; gap:0; font-size:14px; }
+  #type { -webkit-user-select:text; user-select:text; width:100%; flex:none; min-height:60px; font:inherit; font-size:18px; color:var(--text); background:var(--card); border:1px solid transparent; border-radius:30px; padding:12px 24px; outline:none; transition:border-color 200ms ease; }
+  #type:focus { border-color:var(--ink); outline:none; }
+  #type::placeholder { color:#727276; opacity:1; }
+  #keys .grid button { border-radius:20px; }
+  #keys .tiles button { min-height:68px; border-radius:24px; }
 
-  nav { display:grid; grid-template-columns:repeat(4, 1fr); border-top:1px solid var(--line); background:var(--card); padding-bottom:env(safe-area-inset-bottom); }
-  nav button { min-height:60px; border:0; border-radius:0; background:none; color:var(--muted); font-size:11px; line-height:16px; }
-  nav button svg { width:24px; height:24px; }
-  nav button.on { color:var(--accent); }
+  /* A floating tab bar whose highlight glides to the screen you pick. */
+  nav { position:relative; display:grid; grid-template-columns:repeat(4, 1fr); flex:none; margin:0 16px max(12px, calc(env(safe-area-inset-bottom) - 14px)); padding:4px; background:var(--card); border-radius:36px; box-shadow:0 8px 24px rgba(0,0,0,.06); }
+  nav::before { content:""; position:absolute; top:4px; bottom:4px; left:4px; width:calc((100% - 8px) / 4); border-radius:32px; background:#e9eaec; transform:translateX(calc(100% * var(--at, 0))); transition:transform 500ms var(--out); }
+  nav button { position:relative; min-height:60px; gap:3px; border-radius:32px; background:none; color:var(--muted); font-size:11px; line-height:14px; font-weight:600; }
+  nav button.on { color:var(--ink); }
   nav button:active { background:none; }
+  /* With the iPhone keyboard up, the shortcuts take the space instead. */
+  .typing nav, .typing #keys h2 { display:none; }
 
   /* Shorter iPhones: tighten up so everything still fits. */
   @media (max-height:720px) {
-    button { min-height:48px; }
+    header { min-height:64px; padding-top:clamp(8px, calc(env(safe-area-inset-top) * .4), 24px); padding-bottom:8px; }
+    h1 { font-size:28px; line-height:30px; }
     h2 { margin-top:4px; }
-    #transport { margin-top:12px; }
+    .tiles button, #keys .tiles button { min-height:60px; }
+    .row5 button { min-height:56px; }
+    .deck { min-height:196px; margin-top:4px; }
+    #transport { grid-template-columns:1fr 1fr 84px 1fr 1fr; }
+    #transport #play { width:84px; height:84px; }
+    nav button { min-height:52px; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before, *::after { animation:none !important; transition-duration:1ms !important; }
   }
 </style>
 </head>
 <body data-tab="trackpad">
-<svg hidden><symbol id="i-pointer" viewBox="0 0 24 24"><path d="M4 4.7a.5.5 0 0 1 .7-.7l16 6.5a.5.5 0 0 1-.1 1l-6.1 1.5a2 2 0 0 0-1.4 1.5l-1.6 6.1a.5.5 0 0 1-1 0z"/></symbol><symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-media" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 12.5h.01M18 12.5h.01M10 12.5h.01M14 12.5h.01M8 16h8"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M21 8V5a2 2 0 0 0-2-2h-3M3 16v3a2 2 0 0 0 2 2h3M16 21h3a2 2 0 0 0 2-2v-3"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol><symbol id="i-mission" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol><symbol id="i-play" viewBox="0 0 24 24"><path d="M3 5.5v13l10-6.5z" fill="currentColor"/><path d="M16.5 6v12M21 6v12" stroke-width="2.5"/></symbol><symbol id="i-rewind" viewBox="0 0 24 24"><path d="M11 18 3 12l8-6zM21 18l-8-6 8-6z"/></symbol><symbol id="i-forward" viewBox="0 0 24 24"><path d="m13 6 8 6-8 6zM3 6l8 6-8 6z"/></symbol><symbol id="i-previous" viewBox="0 0 24 24"><path d="M19 19 9 12l10-7zM5 5v14"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="m5 5 10 7-10 7zM19 5v14"/></symbol><symbol id="i-quieter" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM16 9a5 5 0 0 1 0 6"/></symbol><symbol id="i-louder" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6 9H3v6h3l5 4zM22 9l-6 6M16 9l6 6"/></symbol><symbol id="i-delete" viewBox="0 0 24 24"><path d="M9 5h11a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-7-7zM12 9l6 6M18 9l-6 6"/></symbol><symbol id="i-arrowLeft" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></symbol><symbol id="i-arrowRight" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></symbol><symbol id="i-arrowUp" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol><symbol id="i-arrowDown" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol></svg>
+<svg hidden><symbol id="i-check" viewBox="0 0 24 24"><path d="M5 14L8.5 17.5L19 6.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-trackpad" viewBox="0 0 24 24"><path d="M21.4484 13.9694L20.9205 14.5022L21.4484 13.9694ZM21.1863 18.5514L21.8607 18.8794L21.8607 18.8794L21.1863 18.5514ZM13 15.258L12.5062 15.8225C12.7276 16.0162 13.042 16.0626 13.3099 15.941C13.5779 15.8194 13.75 15.5523 13.75 15.258H13ZM11.2615 13.737L11.7554 13.1725L11.754 13.1713L11.2615 13.737ZM9.30671 15.6709L9.90133 15.2138C9.89838 15.21 9.8954 15.2062 9.89238 15.2024L9.30671 15.6709ZM11.9726 19.1389L12.5673 18.6818L11.9726 19.1389ZM9.3002 13.9242L8.71102 13.4602L8.71102 13.4602L9.3002 13.9242ZM19.5372 22C19.5372 22.4142 19.8729 22.75 20.2872 22.75C20.7014 22.75 21.0372 22.4142 21.0372 22H19.5372ZM12.1921 22C12.1921 22.4142 12.5279 22.75 12.9421 22.75C13.3563 22.75 13.6921 22.4142 13.6921 22H12.1921ZM12.829 20.4924L13.5441 20.2664L13.5441 20.2664L12.829 20.4924ZM12.797 20.3979L13.5022 20.1426L13.5022 20.1426L12.797 20.3979ZM16 11.9796H15.25C15.25 12.1842 15.3336 12.38 15.4814 12.5214C15.6292 12.6629 15.8284 12.7379 16.0328 12.7289L16 11.9796ZM20.9205 14.5022C21.2056 14.7847 21.3244 15.3167 21.2033 16.1129C21.0876 16.8736 20.7801 17.6717 20.5118 18.2233L21.8607 18.8794C22.167 18.2497 22.5398 17.3011 22.6862 16.3384C22.8272 15.4112 22.7898 14.2428 21.9763 13.4367L20.9205 14.5022ZM20.5118 18.2233C20.4463 18.358 20.3633 18.5055 20.2625 18.683C20.1659 18.8532 20.0539 19.0491 19.9514 19.2508C19.753 19.6415 19.5372 20.1517 19.5372 20.7056H21.0372C21.0372 20.519 21.1154 20.2715 21.2889 19.93C21.3724 19.7656 21.4657 19.6018 21.5668 19.4238C21.6637 19.2532 21.7708 19.0643 21.8607 18.8794L20.5118 18.2233ZM13.4938 14.6935L11.7554 13.1725L10.7677 14.3015L12.5062 15.8225L13.4938 14.6935ZM8.7121 16.128L11.378 19.596L12.5673 18.6818L9.90133 15.2138L8.7121 16.128ZM8.71102 13.4602C8.09263 14.2453 8.09672 15.359 8.72105 16.1394L9.89238 15.2024C9.70371 14.9665 9.70238 14.6257 9.88939 14.3883L8.71102 13.4602ZM11.754 13.1713C10.8407 12.3763 9.45892 12.5106 8.71102 13.4602L9.88939 14.3883C10.1095 14.1088 10.5058 14.0735 10.7691 14.3027L11.754 13.1713ZM19.5372 20.7056V22H21.0372V20.7056H19.5372ZM13.6921 22C13.6921 21.2796 13.7001 20.76 13.5441 20.2664L12.1139 20.7184C12.184 20.9404 12.1921 21.1873 12.1921 22H13.6921ZM11.378 19.596C11.8705 20.2367 12.0128 20.4351 12.0917 20.6531L13.5022 20.1426C13.3258 19.6552 13.0036 19.2495 12.5673 18.6818L11.378 19.596ZM13.5441 20.2664C13.531 20.2249 13.517 20.1836 13.5022 20.1426L12.0917 20.6531C12.0996 20.6747 12.1069 20.6965 12.1139 20.7184L13.5441 20.2664ZM12.25 7.5V15.258H13.75V7.5H12.25ZM15.25 7.5V11.9796H16.75V7.5H15.25ZM16.0328 12.7289C17.3045 12.6732 19.3922 12.9879 20.9205 14.5022L21.9763 13.4367C20.0407 11.5188 17.4714 11.1645 15.9672 11.2304L16.0328 12.7289ZM13.75 7.5C13.75 7.08579 14.0858 6.75 14.5 6.75V5.25C13.2574 5.25 12.25 6.25736 12.25 7.5H13.75ZM14.5 6.75C14.9142 6.75 15.25 7.08579 15.25 7.5H16.75C16.75 6.25736 15.7426 5.25 14.5 5.25V6.75Z" fill="currentColor"/><path d="M22 9.99989C22 6.22866 22 4.34304 20.8284 3.17147C19.6569 1.99989 17.7712 1.99989 14 1.99989H10C6.22876 1.99989 4.34315 1.99989 3.17157 3.17147C2 4.34304 2 6.22866 2 9.99989V11.9999C2 13.8637 2 14.7955 2.30448 15.5306C2.71046 16.5107 3.48915 17.2894 4.46927 17.6954C5.05932 17.9398 5.77617 17.988 7 17.9976" stroke="currentColor" stroke-linecap="round"/></symbol><symbol id="i-apps" viewBox="0 0 24 24"><path d="M3 6.5C3 5.56936 3 5.10404 3.12236 4.72746C3.36965 3.96636 3.96636 3.36965 4.72746 3.12236C5.10404 3 5.56936 3 6.5 3C7.43064 3 7.89596 3 8.27254 3.12236C9.03364 3.36965 9.63035 3.96636 9.87764 4.72746C10 5.10404 10 5.56936 10 6.5C10 7.43064 10 7.89596 9.87764 8.27254C9.63035 9.03364 9.03364 9.63035 8.27254 9.87764C7.89596 10 7.43064 10 6.5 10C5.56936 10 5.10404 10 4.72746 9.87764C3.96636 9.63035 3.36965 9.03364 3.12236 8.27254C3 7.89596 3 7.43064 3 6.5Z" stroke="currentColor" stroke-linejoin="round"/><path d="M14 6.5C14 5.56936 14 5.10404 14.1224 4.72746C14.3697 3.96636 14.9664 3.36965 15.7275 3.12236C16.104 3 16.5694 3 17.5 3C18.4306 3 18.896 3 19.2725 3.12236C20.0336 3.36965 20.6303 3.96636 20.8776 4.72746C21 5.10404 21 5.56936 21 6.5C21 7.43064 21 7.89596 20.8776 8.27254C20.6303 9.03364 20.0336 9.63035 19.2725 9.87764C18.896 10 18.4306 10 17.5 10C16.5694 10 16.104 10 15.7275 9.87764C14.9664 9.63035 14.3697 9.03364 14.1224 8.27254C14 7.89596 14 7.43064 14 6.5Z" stroke="currentColor" stroke-linejoin="round"/><path d="M3 17.5C3 16.5694 3 16.104 3.12236 15.7275C3.36965 14.9664 3.96636 14.3697 4.72746 14.1224C5.10404 14 5.56936 14 6.5 14C7.43064 14 7.89596 14 8.27254 14.1224C9.03364 14.3697 9.63035 14.9664 9.87764 15.7275C10 16.104 10 16.5694 10 17.5C10 18.4306 10 18.896 9.87764 19.2725C9.63035 20.0336 9.03364 20.6303 8.27254 20.8776C7.89596 21 7.43064 21 6.5 21C5.56936 21 5.10404 21 4.72746 20.8776C3.96636 20.6303 3.36965 20.0336 3.12236 19.2725C3 18.896 3 18.4306 3 17.5Z" stroke="currentColor" stroke-linejoin="round"/><path d="M14 17.5C14 16.5694 14 16.104 14.1224 15.7275C14.3697 14.9664 14.9664 14.3697 15.7275 14.1224C16.104 14 16.5694 14 17.5 14C18.4306 14 18.896 14 19.2725 14.1224C20.0336 14.3697 20.6303 14.9664 20.8776 15.7275C21 16.104 21 16.5694 21 17.5C21 18.4306 21 18.896 20.8776 19.2725C20.6303 20.0336 20.0336 20.6303 19.2725 20.8776C18.896 21 18.4306 21 17.5 21C16.5694 21 16.104 21 15.7275 20.8776C14.9664 20.6303 14.3697 20.0336 14.1224 19.2725C14 18.896 14 18.4306 14 17.5Z" stroke="currentColor" stroke-linejoin="round"/></symbol><symbol id="i-media" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke="currentColor"/><path d="M15.9453 12.3948C15.7686 13.0215 14.9333 13.4644 13.2629 14.3502C11.648 15.2064 10.8406 15.6346 10.1899 15.4625C9.9209 15.3913 9.6758 15.2562 9.47812 15.0701C9 14.6198 9 13.7465 9 12C9 10.2535 9 9.38018 9.47812 8.92995C9.6758 8.74381 9.9209 8.60868 10.1899 8.53753C10.8406 8.36544 11.648 8.79357 13.2629 9.64983C14.9333 10.5356 15.7686 10.9785 15.9453 11.6052C16.0182 11.8639 16.0182 12.1361 15.9453 12.3948Z" stroke="currentColor" stroke-linejoin="round"/></symbol><symbol id="i-keyboard" viewBox="0 0 24 24"><path d="M15 9V15H9V9H15Z" stroke="currentColor" stroke-linejoin="round"/><path d="M15 15H18C19.6569 15 21 16.3431 21 18C21 19.6569 19.6569 21 18 21C16.3431 21 15 19.6569 15 18V15Z" stroke="currentColor" stroke-linejoin="round"/><path d="M9 15.002H6C4.34315 15.002 3 16.3451 3 18.002C3 19.6588 4.34315 21.002 6 21.002C7.65685 21.002 9 19.6588 9 18.002V15.002Z" stroke="currentColor" stroke-linejoin="round"/><path d="M15 9L15 6C15 4.34315 16.3431 3 18 3C19.6569 3 21 4.34315 21 6C21 7.65685 19.6569 9 18 9H15Z" stroke="currentColor" stroke-linejoin="round"/><path d="M9 9V6C9 4.34315 7.65685 3 6 3C4.34315 3 3 4.34315 3 6C3 7.65685 4.34315 9 6 9H9Z" stroke="currentColor" stroke-linejoin="round"/></symbol><symbol id="i-monitor" viewBox="0 0 24 24"><path d="M14 21H16M14 21C13.1716 21 12.5 20.3284 12.5 19.5V17L12 17M14 21H10M10 21H8M10 21C10.8284 21 11.5 20.3284 11.5 19.5V17L12 17M12 17V21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 3H8C5.17157 3 3.75736 3 2.87868 3.87868C2 4.75736 2 6.17157 2 9V11C2 13.8284 2 15.2426 2.87868 16.1213C3.75736 17 5.17157 17 8 17H16C18.8284 17 20.2426 17 21.1213 16.1213C22 15.2426 22 13.8284 22 11V9C22 6.17157 22 4.75736 21.1213 3.87868C20.2426 3 18.8284 3 16 3Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-expand" viewBox="0 0 24 24"><path d="M15.5 21C16.8956 21 17.5933 21 18.1611 20.8278C19.4395 20.44 20.44 19.4395 20.8278 18.1611C21 17.5933 21 16.8956 21 15.5M21 8.5C21 7.10444 21 6.40666 20.8278 5.83886C20.44 4.56046 19.4395 3.56004 18.1611 3.17224C17.5933 3 16.8956 3 15.5 3M8.5 21C7.10444 21 6.40666 21 5.83886 20.8278C4.56046 20.44 3.56004 19.4395 3.17224 18.1611C3 17.5933 3 16.8956 3 15.5M3 8.5C3 7.10444 3 6.40666 3.17224 5.83886C3.56004 4.56046 4.56046 3.56004 5.83886 3.17224C6.40666 3 7.10444 3 8.5 3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-zoom" viewBox="0 0 24 24"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 11L14.5 11M11 7.5V14.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24"><path d="M13 4L3 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 19L3 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 19L17 19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 11.5L11 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 4L19 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 11.5L3 11.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.5 2C14.9659 2 15.1989 2 15.3827 2.07612C15.6277 2.17761 15.8224 2.37229 15.9239 2.61732C16 2.80109 16 3.03406 16 3.5L16 4.5C16 4.96594 16 5.19891 15.9239 5.38268C15.8224 5.62771 15.6277 5.82239 15.3827 5.92388C15.1989 6 14.9659 6 14.5 6C14.0341 6 13.8011 6 13.6173 5.92388C13.3723 5.82239 13.1776 5.62771 13.0761 5.38268C13 5.19891 13 4.96594 13 4.5L13 3.5C13 3.03406 13 2.80109 13.0761 2.61732C13.1776 2.37229 13.3723 2.17761 13.6173 2.07612C13.8011 2 14.0341 2 14.5 2Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.5 17C12.9659 17 13.1989 17 13.3827 17.0761C13.6277 17.1776 13.8224 17.3723 13.9239 17.6173C14 17.8011 14 18.0341 14 18.5L14 19.5C14 19.9659 14 20.1989 13.9239 20.3827C13.8224 20.6277 13.6277 20.8224 13.3827 20.9239C13.1989 21 12.9659 21 12.5 21C12.0341 21 11.8011 21 11.6173 20.9239C11.3723 20.8224 11.1776 20.6277 11.0761 20.3827C11 20.1989 11 19.9659 11 19.5L11 18.5C11 18.0341 11 17.8011 11.0761 17.6173C11.1776 17.3723 11.3723 17.1776 11.6173 17.0761C11.8011 17 12.0341 17 12.5 17Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 9.5C9.96594 9.5 10.1989 9.5 10.3827 9.57612C10.6277 9.67761 10.8224 9.87229 10.9239 10.1173C11 10.3011 11 10.5341 11 11L11 12C11 12.4659 11 12.6989 10.9239 12.8827C10.8224 13.1277 10.6277 13.3224 10.3827 13.4239C10.1989 13.5 9.96594 13.5 9.5 13.5C9.03406 13.5 8.80109 13.5 8.61732 13.4239C8.37229 13.3224 8.17761 13.1277 8.07612 12.8827C8 12.6989 8 12.4659 8 12L8 11C8 10.5341 8 10.3011 8.07612 10.1173C8.17761 9.87229 8.37229 9.67761 8.61732 9.57612C8.80109 9.5 9.03406 9.5 9.5 9.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 6C15 6 9.00001 10.4189 9 12C8.99999 13.5812 15 18 15 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9.00005 6C9.00005 6 15 10.4189 15 12C15 13.5812 9 18 9 18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-mission" viewBox="0 0 24 24"><path d="M16 13H17C19.357 13 20.5355 13 21.2678 12.2678C22 11.5355 22 10.357 22 8V7C22 4.64298 22 3.46447 21.2678 2.73223C20.5355 2 19.357 2 17 2H16C13.643 2 12.4645 2 11.7322 2.73223C11 3.46447 11 4.64298 11 7V8C11 10.357 11 11.5355 11.7322 12.2678C12.4645 13 13.643 13 16 13Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M11 6.50049C8.97247 6.50414 7.91075 6.55392 7.23223 7.23243C6.5 7.96467 6.5 9.14318 6.5 11.5002V12.5002C6.5 14.8572 6.5 16.0357 7.23223 16.768C7.96447 17.5002 9.14298 17.5002 11.5 17.5002H12.5C14.857 17.5002 16.0355 17.5002 16.7678 16.768C17.4463 16.0895 17.4961 15.0277 17.4997 13.0002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.5 11.0005C4.47247 11.0041 3.41075 11.0539 2.73223 11.7324C2 12.4647 2 13.6432 2 16.0002V17.0002C2 19.3572 2 20.5357 2.73223 21.268C3.46447 22.0002 4.64298 22.0002 7 22.0002H8C10.357 22.0002 11.5355 22.0002 12.2678 21.268C12.9463 20.5895 12.9961 19.5277 12.9997 17.5002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-rewind" viewBox="0 0 24 24"><path d="M2.16293 12.9178C2.4453 13.6884 3.29859 14.3047 5.00518 15.5372C7.33231 17.218 8.49587 18.0583 9.4688 17.9969C10.2118 17.9499 10.9024 17.6007 11.3777 17.0315C12 16.2863 12 14.8575 12 12C12 9.14246 12 7.71369 11.3777 6.96846C10.9024 6.39933 10.2118 6.0501 9.4688 6.00315C8.49587 5.94167 7.33231 6.78203 5.00518 8.46275C3.29859 9.6953 2.4453 10.3116 2.16293 11.0822C1.94569 11.675 1.94569 12.325 2.16293 12.9178Z" stroke="currentColor" stroke-linejoin="round"/><path d="M12.1629 12.9178C12.4453 13.6884 13.2986 14.3047 15.0052 15.5372C17.3323 17.218 18.4959 18.0583 19.4688 17.9969C20.2118 17.9499 20.9024 17.6007 21.3777 17.0315C22 16.2863 22 14.8575 22 12C22 9.14246 22 7.71369 21.3777 6.96846C20.9024 6.39933 20.2118 6.0501 19.4688 6.00315C18.4959 5.94167 17.3323 6.78203 15.0052 8.46275C13.2986 9.6953 12.4453 10.3116 12.1629 11.0822C11.9457 11.675 11.9457 12.325 12.1629 12.9178Z" stroke="currentColor" stroke-linejoin="round"/></symbol><symbol id="i-forward" viewBox="0 0 24 24"><path d="M21.8371 12.9178C21.5547 13.6884 20.7014 14.3047 18.9948 15.5372C16.6677 17.218 15.5041 18.0583 14.5312 17.9969C13.7882 17.9499 13.0976 17.6007 12.6223 17.0315C12 16.2863 12 14.8575 12 12C12 9.14246 12 7.71369 12.6223 6.96846C13.0976 6.39933 13.7882 6.0501 14.5312 6.00315C15.5041 5.94167 16.6677 6.78203 18.9948 8.46275C20.7014 9.6953 21.5547 10.3116 21.8371 11.0822C22.0543 11.675 22.0543 12.325 21.8371 12.9178Z" stroke="currentColor" stroke-linejoin="round"/><path d="M11.8371 12.9178C11.5547 13.6884 10.7014 14.3047 8.99482 15.5372C6.66769 17.218 5.50413 18.0583 4.5312 17.9969C3.78818 17.9499 3.09758 17.6007 2.62232 17.0315C2 16.2863 2 14.8575 2 12C2 9.14246 2 7.71369 2.62232 6.96846C3.09758 6.39933 3.78818 6.0501 4.5312 6.00315C5.50413 5.94167 6.66769 6.78203 8.99482 8.46275C10.7014 9.6953 11.5547 10.3116 11.8371 11.0822C12.0543 11.675 12.0543 12.325 11.8371 12.9178Z" stroke="currentColor" stroke-linejoin="round"/></symbol><symbol id="i-previous" viewBox="0 0 24 24"><path d="M8.06492 12.6258C8.31931 13.8374 9.67295 14.7077 12.3802 16.4481C15.3247 18.3411 16.797 19.2876 17.9895 18.9229C18.3934 18.7994 18.7654 18.5823 19.0777 18.2876C20 17.4178 20 15.6118 20 12C20 8.38816 20 6.58224 19.0777 5.71235C18.7654 5.41773 18.3934 5.20057 17.9895 5.07707C16.797 4.71243 15.3247 5.6589 12.3802 7.55186C9.67295 9.29233 8.31931 10.1626 8.06492 11.3742C7.97836 11.7865 7.97836 12.2135 8.06492 12.6258Z" stroke="currentColor" stroke-linejoin="round"/><path d="M4 4L4 20" stroke="currentColor" stroke-linecap="round"/></symbol><symbol id="i-next" viewBox="0 0 24 24"><path d="M15.9351 12.6258C15.6807 13.8374 14.327 14.7077 11.6198 16.4481C8.67528 18.3411 7.20303 19.2876 6.01052 18.9229C5.60662 18.7994 5.23463 18.5823 4.92227 18.2876C4 17.4178 4 15.6118 4 12C4 8.38816 4 6.58224 4.92227 5.71235C5.23463 5.41773 5.60662 5.20057 6.01052 5.07707C7.20304 4.71243 8.67528 5.6589 11.6198 7.55186C14.327 9.29233 15.6807 10.1626 15.9351 11.3742C16.0216 11.7865 16.0216 12.2135 15.9351 12.6258Z" stroke="currentColor" stroke-linejoin="round"/><path d="M20 5V19" stroke="currentColor" stroke-linecap="round"/></symbol><symbol id="i-quieter" viewBox="0 0 24 24"><path d="M19 9C19.6254 9.81968 20 10.8634 20 12C20 13.1366 19.6254 14.1803 19 15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 14.8135V9.18646C16 6.04126 16 4.46866 15.0747 4.0773C14.1494 3.68593 13.0604 4.79793 10.8823 7.02192C9.7544 8.17365 9.11086 8.42869 7.50605 8.42869C6.10259 8.42869 5.40086 8.42869 4.89677 8.77262C3.85036 9.48655 4.00854 10.882 4.00854 12C4.00854 13.118 3.85036 14.5134 4.89677 15.2274C5.40086 15.5713 6.10259 15.5713 7.50605 15.5713C9.11086 15.5713 9.7544 15.8264 10.8823 16.9781C13.0604 19.2021 14.1494 20.3141 15.0747 19.9227C16 19.5313 16 17.9587 16 14.8135Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-louder" viewBox="0 0 24 24"><path d="M14 14.8135V9.18646C14 6.04126 14 4.46866 13.0747 4.0773C12.1494 3.68593 11.0603 4.79793 8.88232 7.02192C7.75439 8.17365 7.11085 8.42869 5.50604 8.42869C4.10257 8.42869 3.40084 8.42869 2.89675 8.77262C1.85035 9.48655 2.00852 10.882 2.00852 12C2.00852 13.118 1.85035 14.5134 2.89675 15.2274C3.40084 15.5713 4.10257 15.5713 5.50604 15.5713C7.11085 15.5713 7.75439 15.8264 8.88232 16.9781C11.0603 19.2021 12.1494 20.3141 13.0747 19.9227C14 19.5313 14 17.9587 14 14.8135Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 9C17.6254 9.81968 18 10.8634 18 12C18 13.1366 17.6254 14.1803 17 15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 7C21.2508 8.36613 22 10.1057 22 12C22 13.8943 21.2508 15.6339 20 17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-mute" viewBox="0 0 24 24"><path d="M22 22L2 2" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 10C17.6296 10.7667 18 11.7054 18 12.7195C18 13.1635 17.929 13.593 17.7963 14" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 8C21.2508 9.22951 22 10.7952 22 12.5C22 13.9164 21.4829 15.2367 20.5906 16.348" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 14C14 17.1452 14 19.5313 13.074 19.9227C12.1481 20.3141 11.0583 19.2021 8.8787 16.9781C7.7499 15.8264 7.106 15.5713 5.5 15.5713C4.3879 15.5713 3.02749 15.7187 2.33706 14.6643C2 14.1496 2 13.4331 2 12C2 10.5669 2 9.85038 2.33706 9.33566C3.02749 8.28131 4.3879 8.42869 5.5 8.42869C6.60725 8.42869 7.3569 8.43869 7.96 7.96M14 9.5C14 6.3548 14.026 4.46866 13.1 4.0773C12.3292 3.75147 11.5323 4.46765 10 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-back10" viewBox="0 0 24 24"><path d="M12 5L10.8961 3.45459C10.4851 2.87911 10.2795 2.59137 10.4093 2.32411C10.5391 2.05684 10.8689 2.04153 11.5286 2.01092C11.6848 2.00367 11.842 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22C6.47715 22 2 17.5228 2 12C2 8.72836 3.57111 5.82368 6 3.99927" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.99219 11.004C8.52019 10.584 9.00019 9.89143 9.30019 10.02C9.60019 10.1486 9.50419 10.572 9.50419 11.232C9.50419 11.892 9.50419 14.6847 9.50419 16.008" stroke="currentColor" stroke-linecap="round"/><path d="M16.0022 12.6C16.0022 11.22 16.0682 10.848 15.8042 10.404C15.5402 9.96001 14.8802 9.99841 14.2202 9.99841C13.5602 9.99841 13.0802 9.96001 12.7622 10.32C12.3722 10.74 12.5402 11.52 12.4922 12.6C12.6002 14.04 12.3062 15.18 12.7562 15.66C13.0802 16.056 13.6553 15.996 14.3402 16.008C15.0201 15.9997 15.4322 16.032 15.7682 15.648C16.1402 15.312 15.9602 13.98 16.0022 12.6Z" stroke="currentColor" stroke-linecap="round"/></symbol><symbol id="i-ahead10" viewBox="0 0 24 24"><path d="M12 5L13.1039 3.45459C13.5149 2.87911 13.7205 2.59137 13.5907 2.32411C13.4609 2.05684 13.1311 2.04153 12.4714 2.01092C12.3152 2.00367 12.158 2 12 2C6.4772 2 2 6.47715 2 12C2 17.5228 6.4772 22 12 22C17.5229 22 22 17.5228 22 12C22 8.72836 20.4289 5.82368 18 3.99927" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.99219 11.004C8.52019 10.584 9.00019 9.89143 9.30019 10.02C9.60019 10.1486 9.50419 10.572 9.50419 11.232C9.50419 11.892 9.50419 14.6847 9.50419 16.008" stroke="currentColor" stroke-linecap="round"/><path d="M16.0022 12.6C16.0022 11.22 16.0682 10.848 15.8042 10.404C15.5402 9.96001 14.8802 9.99841 14.2202 9.99841C13.5602 9.99841 13.0802 9.96001 12.7622 10.32C12.3722 10.74 12.5402 11.52 12.4922 12.6C12.6002 14.04 12.3062 15.18 12.7562 15.66C13.0802 16.056 13.6553 15.996 14.3402 16.008C15.0201 15.9997 15.4322 16.032 15.7682 15.648C16.1402 15.312 15.9602 13.98 16.0022 12.6Z" stroke="currentColor" stroke-linecap="round"/></symbol><symbol id="i-slow" viewBox="0 0 24 24"><path d="M17 12C17 8.13401 13.866 5 10 5C6.13401 5 3 8.13401 3 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 15C18.6569 15 20 13.6569 20 12C21.1046 12 22 11.1046 22 10C22 8.89543 21.1046 8 20 8H19.5C18.1193 8 17 9.11929 17 10.5V12" stroke="currentColor" stroke-linejoin="round"/><path d="M3 14.5L2.6405 17.376C2.5659 17.9728 3.03128 18.5 3.63278 18.5H5C5.55228 18.5 6 18.0523 6 17.5V15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 15V17.5C14 18.0523 14.4477 18.5 15 18.5H16.347C16.9555 18.5 17.423 17.961 17.3369 17.3586L17 15" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M17 12H15.4343C14.4911 12 13.5608 12.2196 12.7171 12.6414C11.0067 13.4967 8.99334 13.4967 7.28286 12.6414C6.43921 12.2196 5.50894 12 4.56572 12H2V12.882C2 13.5672 2.38713 14.1936 3 14.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 16C8.51806 17.259 11.4819 17.259 14 16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-fast" viewBox="0 0 24 24"><path d="M17.0722 8.95977C15.9726 8.83759 14.9371 9.50017 14.5872 10.5498L14.408 11.0874C14.3065 11.392 13.9199 11.4832 13.6929 11.2562C13.369 10.9323 12.9296 10.7503 12.4715 10.7503H10.437C10.2049 10.7503 10.0888 10.7503 9.99071 10.7542C7.38344 10.8566 5.29331 12.9467 5.19087 15.554C5.18701 15.6521 5.18701 15.7682 5.18701 16.0003C5.18701 16.2324 5.18701 16.3485 5.19087 16.4466C5.29331 19.0539 7.38344 21.144 9.99071 21.2465C10.0888 21.2503 10.2049 21.2503 10.437 21.2503H17.687C18.5154 21.2503 19.187 20.5787 19.187 19.7503V19.4311C19.187 18.779 18.6583 18.2503 18.0062 18.2503C17.6032 18.2503 17.3186 17.8555 17.4461 17.4732L17.8795 16.1728C17.9556 15.9444 17.9937 15.8303 18.0499 15.7364C18.1912 15.5006 18.4232 15.3334 18.6915 15.274C18.7983 15.2503 18.9187 15.2503 19.1594 15.2503H19.336C19.5481 15.2503 19.6542 15.2503 19.7532 15.2404C20.3129 15.1846 20.8231 14.8957 21.159 14.4445C21.2184 14.3647 21.273 14.2737 21.3821 14.0918C21.5074 13.883 21.5701 13.7786 21.6167 13.6765C21.8809 13.0979 21.8541 12.4282 21.5446 11.8725C21.49 11.7745 21.4192 11.6754 21.2777 11.4772L20.6234 10.5612C20.4687 10.3447 20.3914 10.2364 20.3085 10.1391C19.8703 9.62442 19.271 9.27282 18.6079 9.14133C18.4826 9.11649 18.3504 9.10179 18.0859 9.0724L17.0722 8.95977Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.18701 14.5176C4.89284 14.3474 4.5513 14.25 4.18701 14.25C3.08244 14.25 2.18701 15.1454 2.18701 16.25C2.18701 17.3546 3.08244 18.25 4.18701 18.25C4.5513 18.25 4.89284 18.1526 5.18701 17.9824" stroke="currentColor"/><path d="M11.187 21.25C12.8439 21.25 14.187 19.9069 14.187 18.25C14.187 16.5931 12.8439 15.25 11.187 15.25" stroke="currentColor" stroke-linecap="round"/><path d="M15.687 9.25007L15.578 8.48691C15.558 8.34727 15.5481 8.27745 15.5369 8.21167C15.2774 6.68692 14.3268 5.3681 12.9624 4.63974C12.9035 4.60832 12.8404 4.57677 12.7143 4.51369C12.6441 4.47863 12.6091 4.4611 12.5832 4.44995C11.9451 4.17459 11.2277 4.61801 11.1886 5.31188C11.187 5.33997 11.187 5.37917 11.187 5.45758V5.58879C11.187 5.90133 11.187 6.0576 11.1959 6.20673C11.2721 7.48066 11.8326 8.67724 12.7625 9.55133C12.8713 9.65366 12.9914 9.7537 13.2315 9.95378L14.187 10.7501" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.1897 5.46197C14.172 4.95443 14.2414 4.44209 14.401 3.944L14.5615 3.44363C14.7823 2.75492 15.7154 2.52028 16.2877 3.00957L16.5118 3.20113C17.7506 4.26028 18.3585 5.80202 18.145 7.34367L17.9502 8.75" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.187 11.75H18.197" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-captions" viewBox="0 0 24 24"><path d="M2 12C2 8.02033 2 6.03049 3.0528 4.70201C3.22119 4.48953 3.40678 4.29302 3.60746 4.11473C4.86213 3 6.74142 3 10.5 3H13.5C17.2586 3 19.1379 3 20.3925 4.11473C20.5932 4.29302 20.7788 4.48953 20.9472 4.70201C22 6.03049 22 8.02033 22 12C22 15.9797 22 17.9695 20.9472 19.298C20.7788 19.5105 20.5932 19.707 20.3925 19.8853C19.1379 21 17.2586 21 13.5 21H10.5C6.74142 21 4.86213 21 3.60746 19.8853C3.40678 19.707 3.22119 19.5105 3.0528 19.298C2 17.9695 2 15.9797 2 12Z" stroke="currentColor" stroke-linecap="round"/><path d="M10.5 9H10C9.06812 9 8.60218 9 8.23463 9.15224C7.74458 9.35523 7.35523 9.74458 7.15224 10.2346C7 10.6022 7 11.0681 7 12C7 12.9319 7 13.3978 7.15224 13.7654C7.35523 14.2554 7.74458 14.6448 8.23463 14.8478C8.60218 15 9.06812 15 10 15H10.5M17 9H16.5C15.5681 9 15.1022 9 14.7346 9.15224C14.2446 9.35523 13.8552 9.74458 13.6522 10.2346C13.5 10.6022 13.5 11.0681 13.5 12C13.5 12.9319 13.5 13.3978 13.6522 13.7654C13.8552 14.2554 14.2446 14.6448 14.7346 14.8478C15.1022 15 15.5681 15 16.5 15H17" stroke="currentColor" stroke-linecap="round"/></symbol><symbol id="i-exit" viewBox="0 0 24 24"><path d="M18.9991 19L5 5.00098" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 5L5.00092 18.999" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-enter" viewBox="0 0 24 24"><path d="M5 15H12C15.7712 15 17.6569 15 18.8284 13.8284C20 12.6569 20 10.7712 20 7V4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.99996 20C8.99996 20 4.00001 16.3176 4 15C3.99999 13.6824 9 10 9 10" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-arrowLeft" viewBox="0 0 24 24"><path d="M5.5 12.002H19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.9999 18.002C10.9999 18.002 4.99998 13.583 4.99997 12.0019C4.99996 10.4208 11 6.00195 11 6.00195" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-arrowRight" viewBox="0 0 24 24"><path d="M18.5 12L4.99997 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 18C13 18 19 13.5811 19 12C19 10.4188 13 6 13 6" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-arrowUp" viewBox="0 0 24 24"><path d="M12 5.5V19" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 11C18 11 13.5811 5.00001 12 5C10.4188 4.99999 6 11 6 11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-arrowDown" viewBox="0 0 24 24"><path d="M12 18.502V5.00195" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 13.002C18 13.002 13.5811 19.0019 12 19.002C10.4188 19.002 6 13.002 6 13.002" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-copy" viewBox="0 0 24 24"><path d="M7.5 14.5C7.5 11.2002 7.5 9.55025 8.52513 8.52513C9.55025 7.5 11.2002 7.5 14.5 7.5C17.7998 7.5 19.4497 7.5 20.4749 8.52513C21.5 9.55025 21.5 11.2002 21.5 14.5C21.5 17.7998 21.5 19.4497 20.4749 20.4749C19.4497 21.5 17.7998 21.5 14.5 21.5C11.2002 21.5 9.55025 21.5 8.52513 20.4749C7.5 19.4497 7.5 17.7998 7.5 14.5Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.5 16.5C6.10355 16.5 5.40533 16.5 4.84402 16.3036C3.83866 15.9518 3.0482 15.1613 2.69641 14.156C2.5 13.5947 2.5 12.8964 2.5 11.5V9.5C2.5 6.20017 2.5 4.55025 3.52513 3.52513C4.55025 2.5 6.20017 2.5 9.5 2.5H11.5C12.8964 2.5 13.5947 2.5 14.156 2.69641C15.1613 3.0482 15.9518 3.83866 16.3036 4.84402C16.5 5.40533 16.5 6.10355 16.5 7.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-paste" viewBox="0 0 24 24"><path d="M19.502 13.0005H10.502" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.502 10.0005C17.502 10.0005 20.5019 12.21 20.502 13.0005C20.502 13.7911 17.502 16.0005 17.502 16.0005" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.998 2.00049H8.99805C8.16962 2.00049 7.49805 2.67206 7.49805 3.50049C7.49805 4.32892 8.16962 5.00049 8.99805 5.00049H13.998C14.8265 5.00049 15.498 4.32892 15.498 3.50049C15.498 2.67206 14.8265 2.00049 13.998 2.00049Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.4981 3.50049C17.0515 3.5473 17.9781 3.72056 18.6194 4.36185C19.1913 4.93377 19.391 5.73255 19.4607 7.00049M7.49795 3.50049C5.94456 3.5473 5.01802 3.72056 4.37673 4.36184C3.49805 5.24053 3.49805 6.65474 3.49806 9.48318L3.49805 16C3.49805 18.8284 3.49806 20.2426 4.37674 21.1213C5.25541 22 6.66963 22 9.49805 22L13.498 22C16.3265 22 17.7407 22 18.6194 21.1213C19.1092 20.6315 19.3259 19.9753 19.4219 19.0005" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-select" viewBox="0 0 24 24"><path d="M2.99792 3.02212C5.19555 2.97 6.26962 2.90514 6.99792 4.51533M6.99792 4.51533C7.55517 3.2634 8.38712 2.90727 10.9979 3.02212M6.99792 4.51533V18.9497M6.99792 18.9497C7.22891 20.6878 8.13357 21.1034 10.9979 20.9406M6.99792 18.9497C6.6944 20.7313 5.77226 21.1738 2.99792 20.9406M3.99792 11.9814H9.99792" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.9698 15.9631V20.4428M20.9698 15.9631C21.017 15.1437 21.0187 14.5196 20.92 14.0101C20.6874 12.8091 19.4287 12.0854 18.2108 11.9382C17.0451 11.7973 16.1094 12.0965 15.1629 13.4715M20.9698 15.9631L18.1305 15.9631C17.6943 15.9631 17.2543 15.9841 16.834 16.1006C14.2653 16.8125 14.4536 20.404 17.0299 20.8467C17.316 20.8959 17.6082 20.9169 17.8979 20.904C18.5745 20.8739 19.1988 20.5481 19.7345 20.135C20.3621 19.6511 20.9698 18.9757 20.9698 17.9541V15.9631Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 8H15C18.3137 8 21 10.6863 21 14C21 17.3137 18.3137 20 15 20H11" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M7 4L5.8462 4.87652C3.94873 6.31801 3 7.03875 3 8C3 8.96125 3.94873 9.68199 5.8462 11.1235L7 12" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path d="M17 17L21 21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 11C19 6.58172 15.4183 3 11 3C6.58172 3 3 6.58172 3 11C3 15.4183 6.58172 19 11 19C15.4183 19 19 15.4183 19 11Z" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-add" viewBox="0 0 24 24"><path d="M12.001 4.00101V20.001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/><path d="M20.001 12.001L4.00098 12.001" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol><symbol id="i-play" viewBox="0 0 36 24"><g transform="translate(-3 0)"><path fill="currentColor" d="M18.8906 12.846C18.5371 14.189 16.8667 15.138 13.5257 17.0361C10.296 18.8709 8.6812 19.7884 7.37983 19.4196C6.8418 19.2671 6.35159 18.9776 5.95624 18.5787C5 17.6139 5 15.7426 5 12C5 8.2574 5 6.3861 5.95624 5.42132C6.35159 5.02245 6.8418 4.73288 7.37983 4.58042C8.6812 4.21165 10.296 5.12907 13.5257 6.96393C16.8667 8.86197 18.5371 9.811 18.8906 11.154C19.0365 11.7084 19.0365 12.2916 18.8906 12.846Z" stroke="currentColor" stroke-linejoin="round"/></g><g transform="translate(15 0)"><path fill="currentColor" d="M4 7C4 5.58579 4 4.87868 4.43934 4.43934C4.87868 4 5.58579 4 7 4C8.41421 4 9.12132 4 9.56066 4.43934C10 4.87868 10 5.58579 10 7V17C10 18.4142 10 19.1213 9.56066 19.5607C9.12132 20 8.41421 20 7 20C5.58579 20 4.87868 20 4.43934 19.5607C4 19.1213 4 18.4142 4 17V7Z" stroke="currentColor"/><path fill="currentColor" d="M14 7C14 5.58579 14 4.87868 14.4393 4.43934C14.8787 4 15.5858 4 17 4C18.4142 4 19.1213 4 19.5607 4.43934C20 4.87868 20 5.58579 20 7V17C20 18.4142 20 19.1213 19.5607 19.5607C19.1213 20 18.4142 20 17 20C15.5858 20 14.8787 20 14.4393 19.5607C14 19.1213 14 18.4142 14 17V7Z" stroke="currentColor"/></g></symbol></svg>
 <header>
-  <i id="dot"></i><span id="status">Connecting…</span>
+  <div class="heading">
+    <h1 id="title">trackpad.</h1>
+    <div class="link"><i id="dot"></i><span id="status">Connecting…</span></div>
+  </div>
   <button id="zoomToggle" class="icon trackOnly" aria-label="Show whole screen" hidden><svg aria-hidden="true"><use href="#i-expand"/></svg></button>
   <button id="previewToggle" class="icon trackOnly" aria-label="Show screen preview"><svg aria-hidden="true"><use href="#i-monitor"/></svg></button>
   <button id="settings" class="icon trackOnly" aria-label="Trackpad settings and gestures"><svg aria-hidden="true"><use href="#i-sliders"/></svg></button>
+  <button id="hideKeys" class="icon" aria-label="Hide the iPhone keyboard"><svg aria-hidden="true"><use href="#i-check"/></svg></button>
 </header>
 <div id="warn">Your Mac hasn't allowed control yet. On the Mac, turn on Palmpad in System Settings → Privacy &amp; Security → Accessibility.</div>
 
 <main>
   <section id="trackpad" class="on">
     <div id="preview"><canvas id="screen" width="4" height="3"></canvas><div id="previewNote"></div></div>
-    <div id="pad"><span id="hint" hidden>Tap to click<br>Two fingers to scroll</span></div>
-    <div class="grid" id="clicks">
-      <button data-send='{"t":"click","b":"left"}'>Click</button>
-      <button data-send='{"t":"click","b":"right"}'>Right click</button>
+    <div class="slab">
+      <div id="pad"><div id="hint"><svg aria-hidden="true"><use href="#i-trackpad"/></svg><strong>Tap to click</strong><span>Two fingers to scroll</span></div></div>
+      <div class="grid" id="clicks">
+        <button data-send='{"t":"click","b":"left"}' class="main">Click</button>
+        <button data-send='{"t":"click","b":"right"}' class="other">Right click</button>
+      </div>
     </div>
   </section>
 
   <section id="appsTab">
-    <div id="appsScroll">
-      <h2>Open apps</h2>
-      <div id="apps"></div>
-    </div>
+    <div id="appsScroll"><div id="apps"></div></div>
     <div class="grid two">
-      <button data-send='{"t":"key","k":"tab","mods":["ctrl","shift"]}'><span class="stack"><svg aria-hidden="true"><use href="#i-left"/></svg>Previous tab</span><kbd>⌃⇧⇥</kbd></button>
-      <button data-send='{"t":"key","k":"tab","mods":["ctrl"]}'><span class="stack">Next tab<svg aria-hidden="true"><use href="#i-right"/></svg></span><kbd>⌃⇥</kbd></button>
+      <div class="stepper">
+        <button data-send='{"t":"key","k":"tab","mods":["ctrl","shift"]}' aria-label="Previous browser tab"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <span>Tabs</span>
+        <button data-send='{"t":"key","k":"tab","mods":["ctrl"]}' aria-label="Next browser tab"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
+      <div class="stepper">
+        <button data-send='{"t":"key","k":"left","mods":["ctrl"]}' aria-label="Desktop to the left"><svg aria-hidden="true"><use href="#i-left"/></svg></button>
+        <span>Desktops</span>
+        <button data-send='{"t":"key","k":"right","mods":["ctrl"]}' aria-label="Desktop to the right"><svg aria-hidden="true"><use href="#i-right"/></svg></button>
+      </div>
     </div>
-    <div class="grid three" id="desktops">
-      <button data-send='{"t":"key","k":"left","mods":["ctrl"]}'><span class="stack"><svg aria-hidden="true"><use href="#i-left"/></svg>Desktop</span><kbd>⌃←</kbd></button>
-      <button data-send='{"t":"mission"}'><svg aria-hidden="true"><use href="#i-mission"/></svg><span>Mission Control</span></button>
-      <button data-send='{"t":"key","k":"right","mods":["ctrl"]}'><span class="stack">Desktop<svg aria-hidden="true"><use href="#i-right"/></svg></span><kbd>⌃→</kbd></button>
-    </div>
+    <button data-send='{"t":"mission"}' class="wide"><svg aria-hidden="true"><use href="#i-mission"/></svg>Mission Control</button>
   </section>
 
   <section id="media">
-    <h2>Video sites <span>· keep the video's tab in front</span></h2>
-    <div class="grid three">
-      <button data-send='{"t":"key","k":"f"}'><span>Full screen</span><kbd>F</kbd></button>
-      <button data-send='{"t":"key","k":"c"}'><span>Captions</span><kbd>C</kbd></button>
-      <button data-send='{"t":"key","k":"esc"}'><span>Exit</span><kbd>esc</kbd></button>
+    <h2>Video <span>Keep its tab in front on your Mac</span></h2>
+    <div class="grid three tiles">
+      <button data-send='{"t":"key","k":"f"}'><svg aria-hidden="true"><use href="#i-expand"/></svg><span class="label">Full screen</span></button>
+      <button data-send='{"t":"key","k":"c"}'><svg aria-hidden="true"><use href="#i-captions"/></svg><span class="label">Captions</span></button>
+      <button data-send='{"t":"key","k":"esc"}'><svg aria-hidden="true"><use href="#i-exit"/></svg><span class="label">Exit</span></button>
     </div>
     <h2>YouTube</h2>
-    <div class="grid six">
-      <button data-send='{"t":"key","k":"j"}' data-repeat><span>Back 10s</span><kbd>J</kbd></button>
-      <button data-send='{"t":"key","k":"l"}' data-repeat><span>Ahead 10s</span><kbd>L</kbd></button>
-      <button data-send='{"t":"key","k":"comma","mods":["shift"]}'><span>Slower</span><kbd>&lt;</kbd></button>
-      <button data-send='{"t":"key","k":"period","mods":["shift"]}'><span>Faster</span><kbd>&gt;</kbd></button>
-      <button data-send='{"t":"key","k":"n","mods":["shift"]}'><span>Next video</span><kbd>⇧N</kbd></button>
+    <div class="grid row5">
+      <button data-send='{"t":"key","k":"j"}' aria-label="Back 10 seconds" data-repeat><svg aria-hidden="true"><use href="#i-back10"/></svg><span class="label">Back</span></button>
+      <button data-send='{"t":"key","k":"l"}' aria-label="Ahead 10 seconds" data-repeat><svg aria-hidden="true"><use href="#i-ahead10"/></svg><span class="label">Ahead</span></button>
+      <button data-send='{"t":"key","k":"comma","mods":["shift"]}'><svg aria-hidden="true"><use href="#i-slow"/></svg><span class="label">Slower</span></button>
+      <button data-send='{"t":"key","k":"period","mods":["shift"]}'><svg aria-hidden="true"><use href="#i-fast"/></svg><span class="label">Faster</span></button>
+      <button data-send='{"t":"key","k":"n","mods":["shift"]}' aria-label="Next video"><svg aria-hidden="true"><use href="#i-next"/></svg><span class="label">Next</span></button>
     </div>
-    <div class="grid" id="transport">
-      <button data-send='{"t":"media","k":"prev"}' aria-label="Previous"><svg aria-hidden="true"><use href="#i-previous"/></svg></button>
-      <button data-send='{"t":"key","k":"left"}' aria-label="Back" data-repeat><svg aria-hidden="true"><use href="#i-rewind"/></svg><kbd>←</kbd></button>
-      <button data-send='{"t":"media","k":"play"}' id="play" aria-label="Play or pause"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
-      <button data-send='{"t":"key","k":"right"}' aria-label="Forward" data-repeat><svg aria-hidden="true"><use href="#i-forward"/></svg><kbd>→</kbd></button>
-      <button data-send='{"t":"media","k":"next"}' aria-label="Next"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
-    </div>
-    <div class="rocker">
-      <button data-send='{"t":"media","k":"voldown"}' aria-label="Quieter" data-repeat><svg aria-hidden="true"><use href="#i-quieter"/></svg></button>
-      <button data-send='{"t":"media","k":"mute"}' aria-label="Mute"><svg aria-hidden="true"><use href="#i-mute"/></svg></button>
-      <button data-send='{"t":"media","k":"volup"}' aria-label="Louder" data-repeat><svg aria-hidden="true"><use href="#i-louder"/></svg></button>
+    <div class="deck">
+      <div id="transport">
+        <button data-send='{"t":"media","k":"prev"}' aria-label="Previous"><svg aria-hidden="true"><use href="#i-previous"/></svg></button>
+        <button data-send='{"t":"key","k":"left"}' aria-label="Back" data-repeat><svg aria-hidden="true"><use href="#i-rewind"/></svg></button>
+        <button data-send='{"t":"media","k":"play"}' id="play" aria-label="Play or pause"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+        <button data-send='{"t":"key","k":"right"}' aria-label="Forward" data-repeat><svg aria-hidden="true"><use href="#i-forward"/></svg></button>
+        <button data-send='{"t":"media","k":"next"}' aria-label="Next"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+      </div>
+      <div class="rocker">
+        <button data-send='{"t":"media","k":"voldown"}' aria-label="Quieter" data-repeat><svg aria-hidden="true"><use href="#i-quieter"/></svg></button>
+        <button data-send='{"t":"media","k":"mute"}' aria-label="Mute"><svg aria-hidden="true"><use href="#i-mute"/></svg></button>
+        <button data-send='{"t":"media","k":"volup"}' aria-label="Louder" data-repeat><svg aria-hidden="true"><use href="#i-louder"/></svg></button>
+      </div>
     </div>
   </section>
 
@@ -191,33 +248,31 @@
     <div class="grid four">
       <button data-send='{"t":"key","k":"esc"}'>esc</button>
       <button data-send='{"t":"key","k":"tab"}'>tab</button>
-      <button data-send='{"t":"key","k":"delete"}' aria-label="Delete" data-repeat><svg aria-hidden="true"><use href="#i-delete"/></svg></button>
-      <button data-send='{"t":"key","k":"return"}'>return</button>
-    </div>
-    <div class="grid four">
+      <button data-send='{"t":"key","k":"delete"}' data-repeat>delete</button>
+      <button data-send='{"t":"key","k":"return"}' aria-label="Return"><svg aria-hidden="true"><use href="#i-enter"/></svg></button>
       <button data-send='{"t":"key","k":"left"}' aria-label="Left arrow" data-repeat><svg aria-hidden="true"><use href="#i-arrowLeft"/></svg></button>
       <button data-send='{"t":"key","k":"up"}' aria-label="Up arrow" data-repeat><svg aria-hidden="true"><use href="#i-arrowUp"/></svg></button>
       <button data-send='{"t":"key","k":"down"}' aria-label="Down arrow" data-repeat><svg aria-hidden="true"><use href="#i-arrowDown"/></svg></button>
       <button data-send='{"t":"key","k":"right"}' aria-label="Right arrow" data-repeat><svg aria-hidden="true"><use href="#i-arrowRight"/></svg></button>
     </div>
     <h2>Edit</h2>
-    <div class="grid four">
-      <button data-send='{"t":"key","k":"c","mods":["cmd"]}'><span>Copy</span><kbd>⌘C</kbd></button>
-      <button data-send='{"t":"key","k":"v","mods":["cmd"]}'><span>Paste</span><kbd>⌘V</kbd></button>
-      <button data-send='{"t":"key","k":"a","mods":["cmd"]}'><span>Select all</span><kbd>⌘A</kbd></button>
-      <button data-send='{"t":"key","k":"z","mods":["cmd"]}'><span>Undo</span><kbd>⌘Z</kbd></button>
+    <div class="grid four tiles">
+      <button data-send='{"t":"key","k":"c","mods":["cmd"]}'><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="label">Copy</span></button>
+      <button data-send='{"t":"key","k":"v","mods":["cmd"]}'><svg aria-hidden="true"><use href="#i-paste"/></svg><span class="label">Paste</span></button>
+      <button data-send='{"t":"key","k":"a","mods":["cmd"]}'><svg aria-hidden="true"><use href="#i-select"/></svg><span class="label">Select all</span></button>
+      <button data-send='{"t":"key","k":"z","mods":["cmd"]}'><svg aria-hidden="true"><use href="#i-undo"/></svg><span class="label">Undo</span></button>
     </div>
-    <h2>Mac</h2>
-    <div class="grid three">
-      <button data-send='{"t":"key","k":"space","mods":["cmd"]}'><span>Spotlight</span><kbd>⌘space</kbd></button>
-      <button data-send='{"t":"key","k":"t","mods":["cmd"]}'><span>New tab</span><kbd>⌘T</kbd></button>
-      <button data-send='{"t":"key","k":"w","mods":["cmd"]}'><span>Close tab</span><kbd>⌘W</kbd></button>
+    <h2>Open</h2>
+    <div class="grid three tiles">
+      <button data-send='{"t":"key","k":"space","mods":["cmd"]}'><svg aria-hidden="true"><use href="#i-search"/></svg><span class="label">Spotlight</span></button>
+      <button data-send='{"t":"key","k":"t","mods":["cmd"]}'><svg aria-hidden="true"><use href="#i-add"/></svg><span class="label">New tab</span></button>
+      <button data-send='{"t":"key","k":"w","mods":["cmd"]}'><svg aria-hidden="true"><use href="#i-exit"/></svg><span class="label">Close tab</span></button>
     </div>
   </section>
 </main>
 
 <nav>
-  <button data-tab="trackpad" class="on"><svg aria-hidden="true"><use href="#i-pointer"/></svg><span>Trackpad</span></button>
+  <button data-tab="trackpad" class="on"><svg aria-hidden="true"><use href="#i-trackpad"/></svg><span>Trackpad</span></button>
   <button data-tab="appsTab"><svg aria-hidden="true"><use href="#i-apps"/></svg><span>Apps</span></button>
   <button data-tab="media"><svg aria-hidden="true"><use href="#i-media"/></svg><span>Media</span></button>
   <button data-tab="keys"><svg aria-hidden="true"><use href="#i-keyboard"/></svg><span>Keyboard</span></button>
@@ -225,20 +280,26 @@
 
 <div id="sheet" hidden>
   <div class="panel" role="dialog" aria-label="Trackpad settings">
-    <h2>Pointer speed</h2>
-    <label id="speedRow">Slower<input id="speed" type="range" min="0.5" max="2" step="0.1" value="1">Faster</label>
-    <h2>Gestures</h2>
-    <dl>
-      <dt>Tap</dt><dd>Click</dd>
-      <dt>Two-finger tap</dt><dd>Right click</dd>
-      <dt>Two fingers</dt><dd>Scroll</dd>
-      <dt>Pinch</dt><dd>Zoom</dd>
-      <dt>Tap, then touch and move</dt><dd>Drag</dd>
-      <dt>Three fingers sideways</dt><dd>Switch desktop</dd>
-      <dt>Three fingers up</dt><dd>Mission Control</dd>
-      <dt>Tap or hold the preview</dt><dd>Click or right click there</dd>
-    </dl>
-    <button id="sheetClose">Done</button>
+    <div class="sheetHead">
+      <strong>settings.</strong>
+      <button id="sheetClose" class="icon" aria-label="Done"><svg aria-hidden="true"><use href="#i-check"/></svg></button>
+    </div>
+    <div class="sheetBody">
+      <h2>Pointer speed</h2>
+      <div class="group"><label id="speedRow"><svg aria-hidden="true"><use href="#i-slow"/></svg><input id="speed" type="range" min="0.5" max="2" step="0.1" value="1" aria-label="Pointer speed"><svg aria-hidden="true"><use href="#i-fast"/></svg></label></div>
+      <h2>Gestures</h2>
+      <div class="group"><dl>
+        <dt>Tap</dt><dd>Click</dd>
+        <dt>Two-finger tap</dt><dd>Right click</dd>
+        <dt>Two fingers</dt><dd>Scroll</dd>
+        <dt>Pinch</dt><dd>Zoom</dd>
+        <dt>Tap, then press and move</dt><dd>Drag</dd>
+        <dt>Three fingers across</dt><dd>Switch desktop</dd>
+        <dt>Three fingers up</dt><dd>Mission Control</dd>
+        <dt>Tap the preview</dt><dd>Click there</dd>
+        <dt>Hold the preview</dt><dd>Right click there</dd>
+      </dl></div>
+    </div>
   </div>
 </div>
 
@@ -377,7 +438,12 @@ window.addEventListener('hashchange', () => location.reload());
 document.querySelectorAll('nav button').forEach(button => button.onclick = () => {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b === button));
   document.querySelectorAll('section').forEach(s => s.classList.toggle('on', s.id === button.dataset.tab));
+  const tabs = [...document.querySelectorAll('nav button')];
+  const from = tabs.findIndex(b => b.dataset.tab === document.body.dataset.tab), to = tabs.indexOf(button);
+  document.body.style.setProperty('--from', Math.sign(to - from) * 24 + 'px');
+  document.body.style.setProperty('--at', to);
   document.body.dataset.tab = button.dataset.tab;
+  $('title').textContent = button.textContent.trim().toLowerCase() + '.';
   // Opening the Keyboard tab brings up the iPhone keyboard straight away.
   if (button.dataset.tab === 'keys') $('type').focus(); else $('type').blur();
   // If the screen is too short for all of Media, start at the bottom where play is.
@@ -448,7 +514,9 @@ const spread = () => {
 const gain = speed => Math.min(4, 1 + speed * 1.6);
 // The pointer gets an extra boost, adjusted with the slider and remembered on this phone.
 $('speed').value = localStorage.getItem('speed') || 1;
-$('speed').oninput = () => localStorage.setItem('speed', $('speed').value);
+const showSpeed = () => $('speed').style.setProperty('--fill', ($('speed').value - 0.5) / 1.5);
+showSpeed();
+$('speed').oninput = () => { localStorage.setItem('speed', $('speed').value); showSpeed(); };
 
 const touches = new Map();
 function showTouch(e) {
@@ -464,13 +532,12 @@ function hideTouch(e) {
   dot.classList.add('gone');
   setTimeout(() => dot.remove(), 220);
 }
-$('hint').hidden = !!localStorage.getItem('used');
 
 pad.addEventListener('pointerdown', e => {
   e.preventDefault();
   try { pad.setPointerCapture(e.pointerId); } catch {}
   showTouch(e);
-  $('hint').hidden = true; localStorage.setItem('used', '1');
+  $('hint').classList.add('gone');
   if (!fingers.size) {
     gesture = { start: e.timeStamp, most: 0, travel: 0, mode: null, dragging: false,
                 afterTap: e.timeStamp - lastTap < 280, from: null, spread: 0, zoomed: 0 };
@@ -675,9 +742,57 @@ field.addEventListener('keydown', e => {
 });
 
 // ---- Settings sheet ----
-$('settings').onclick = () => $('sheet').hidden = false;
-$('sheetClose').onclick = () => $('sheet').hidden = true;
-$('sheet').onclick = e => { if (e.target === $('sheet')) $('sheet').hidden = true; };
+const panel = document.querySelector('.panel'), head = document.querySelector('.sheetHead');
+let closing = 0;
+const closeSheet = () => {
+  $('sheet').classList.remove('open'); panel.style.transform = '';
+  clearTimeout(closing); closing = setTimeout(() => $('sheet').hidden = true, 400);
+};
+$('settings').onclick = () => {
+  clearTimeout(closing); $('sheet').hidden = false;
+  $('sheet').offsetHeight;   // lets the browser see the closed position, so it slides up from there
+  $('sheet').classList.add('open');
+};
+$('sheetClose').onclick = closeSheet;
+$('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
+let pull = null;
+head.addEventListener('pointerdown', e => {
+  if (e.target.closest('button')) return;
+  pull = { id: e.pointerId, y: e.clientY }; panel.classList.add('drag');
+  try { head.setPointerCapture(e.pointerId); } catch {}
+});
+head.addEventListener('pointermove', e => {
+  if (pull?.id === e.pointerId) panel.style.transform = `translateY(${Math.max(0, e.clientY - pull.y)}px)`;
+});
+const release = e => {
+  if (pull?.id !== e.pointerId) return;
+  const far = e.type === 'pointerup' && e.clientY - pull.y > 80;
+  pull = null; panel.classList.remove('drag');
+  if (far) closeSheet(); else panel.style.transform = '';
+};
+head.addEventListener('pointerup', release);
+head.addEventListener('pointercancel', release);
+
+// When the iPhone keyboard opens, fit the page into the space above it.
+$('hideKeys').onclick = () => $('type').blur();
+const visible = window.visualViewport;
+// Opened from the Home Screen, iOS draws the page under the status bar but leaves the
+// status bar's height out of the page's own, which strands a gap at the bottom. Add it back.
+function fullHeight() {
+  if (!navigator.standalone || window.innerWidth > window.innerHeight) return '';
+  const statusBar = parseFloat(getComputedStyle(document.body).paddingTop) || 0;
+  return Math.min(screen.height, window.innerHeight + statusBar) + 'px';
+}
+function fit() {
+  const open = !!visible && document.activeElement === $('type') && window.innerHeight - visible.height > 150;
+  document.body.classList.toggle('typing', open);
+  document.documentElement.style.height = document.body.style.height = open ? visible.height + 'px' : fullHeight();
+  if (window.scrollY) window.scrollTo(0, 0);
+}
+if (visible) { visible.addEventListener('resize', fit); visible.addEventListener('scroll', fit); }
+window.addEventListener('resize', fit); window.addEventListener('pageshow', fit);
+$('type').addEventListener('blur', fit);
+fit();
 
 // Pressing a key button must not close the iPhone keyboard.
 document.querySelectorAll('#keys button').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
