@@ -6,7 +6,7 @@ APP="build/Palmpad.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 swiftc -O -swift-version 5 -target arm64-apple-macosx14.0 Sources/*.swift -o "$APP/Contents/MacOS/Palmpad"
-cp web/index.html web/THIRD-PARTY.txt "$APP/Contents/Resources/"
+cp web/index.html web/THIRD-PARTY.txt docs/figtree.woff2 assets/AppIcon.icns "$APP/Contents/Resources/"
 # The helper for VS Code, packed the way VS Code installs extensions.
 VERSION=$(plutil -extract version raw vscode/extension/package.json)
 rm -rf build/helper
@@ -23,7 +23,8 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
   <key>CFBundleName</key><string>Palmpad</string>
   <key>CFBundleExecutable</key><string>Palmpad</string>
   <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>1.4.1</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundleShortVersionString</key><string>1.4.2</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>
   <key>NSAppleEventsUsageDescription</key><string>Shows your open Chrome tabs on your phone, and turns dark mode on or off from it.</string>

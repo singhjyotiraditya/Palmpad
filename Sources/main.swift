@@ -85,22 +85,7 @@ func makeIcon(size: Int) -> Data {
     let image = NSImage(size: NSSize(width: size, height: size), flipped: true) { rect in
         NSColor.black.setFill()
         rect.fill()
-        // The mark is designed on a 128-point square, in the same y-down coordinates as the SVG.
-        let transform = NSAffineTransform()
-        transform.scale(by: rect.width / 128)
-        transform.concat()
-        NSColor.white.set()
-        let p = NSBezierPath()
-        p.move(to: NSPoint(x: 38, y: 101))
-        p.appendArc(from: NSPoint(x: 38, y: 31), to: NSPoint(x: 56, y: 31), radius: 18)
-        p.appendArc(from: NSPoint(x: 92, y: 31), to: NSPoint(x: 92, y: 49), radius: 18)
-        p.appendArc(from: NSPoint(x: 92, y: 85), to: NSPoint(x: 74, y: 85), radius: 18)
-        p.line(to: NSPoint(x: 38, y: 85))
-        p.lineWidth = 12
-        p.lineCapStyle = .round
-        p.lineJoinStyle = .round
-        p.stroke()
-        NSBezierPath(ovalIn: NSRect(x: 56, y: 49, width: 18, height: 18)).fill()
+        Brand.drawMark(in: rect)
         return true
     }
     return Apps.png(image, size: size) ?? Data()
@@ -133,12 +118,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var activity: NSObjectProtocol?
     var publicPage: PublicPage?
 
-    let qrView = NSImageView()
-    let addressLabel = NSTextField(wrappingLabelWithString: "")
-    let permissionLabel = NSTextField(wrappingLabelWithString: "")
-    let phonesLabel = NSTextField(labelWithString: "")
-    var permissionButton: NSButton!
-    var screenButton: NSButton!
+    let pairing = PairingView(frame: .zero)
+    var problem: String?
+    var permissions: (Bool, Bool)?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         // Stops macOS from slowing the app down in the background, which would make the pointer lag.
@@ -147,7 +129,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         buildWindow()
         server.onChange = { [weak self] in self?.refresh() }
         server.onFailure = { [weak self] message in
-            self?.phonesLabel.stringValue = "Could not start: \(message). Is Palmpad already running?"
+            self?.problem = "Could not start: \(message). Is Palmpad already running?"
+            self?.refresh()
         }
         do {
             try server.start(port: port, loopbackOnly: false)
@@ -183,35 +166,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func buildWindow() {
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 600),
-                          styleMask: [.titled, .closable], backing: .buffered, defer: false)
+        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: PairingView.width, height: 600),
+                          styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
         window.title = "Palmpad"
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.isMovableByWindowBackground = true
         window.isReleasedWhenClosed = false
-
-        let heading = NSTextField(labelWithString: "Scan with your iPhone camera")
-        heading.font = .systemFont(ofSize: 17, weight: .semibold)
-        qrView.imageScaling = .scaleProportionallyUpOrDown
-        for label in [addressLabel, permissionLabel] {
-            label.alignment = .center
-            label.preferredMaxLayoutWidth = 312
-        }
-        addressLabel.font = .systemFont(ofSize: 11)
-        addressLabel.textColor = .secondaryLabelColor
-        addressLabel.isSelectable = true
-        permissionButton = NSButton(title: "Open Accessibility Settings", target: self, action: #selector(openSettings))
-        screenButton = NSButton(title: "Allow Screen Preview (optional)", target: self, action: #selector(allowScreen))
-        let reset = NSButton(title: "New Code (disconnects phones)", target: self, action: #selector(newCode))
-
-        let stack = NSStackView(views: [heading, qrView, addressLabel, phonesLabel, permissionLabel, permissionButton, screenButton, reset])
-        stack.orientation = .vertical
-        stack.spacing = 12
-        stack.edgeInsets = NSEdgeInsets(top: 20, left: 24, bottom: 20, right: 24)
-        NSLayoutConstraint.activate([
-            qrView.widthAnchor.constraint(equalToConstant: 260),
-            qrView.heightAnchor.constraint(equalToConstant: 260),
-            stack.widthAnchor.constraint(equalToConstant: 360),
-        ])
-        window.contentView = stack
+        // Light like the website and the phone page, whatever the Mac is set to.
+        window.appearance = NSAppearance(named: .aqua)
+        window.backgroundColor = Brand.background
+        pairing.onAccessibility = { [weak self] in self?.openSettings() }
+        pairing.onScreen = { [weak self] in self?.allowScreen() }
+        pairing.onNewCode = { [weak self] in self?.newCode() }
+        window.contentView = pairing
         refresh()
         window.center()
     }
@@ -223,27 +191,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func qrImage(_ text: String) -> NSImage? {
         let filter = CIFilter.qrCodeGenerator()
         filter.message = Data(text.utf8)
-        filter.correctionLevel = "M"
+        filter.correctionLevel = "Q"   // the mark covers the middle
         guard let output = filter.outputImage?.transformed(by: CGAffineTransform(scaleX: 10, y: 10)),
               let cg = CIContext().createCGImage(output, from: output.extent) else { return nil }
         return NSImage(cgImage: cg, size: NSSize(width: output.extent.width, height: output.extent.height))
     }
 
     func refresh() {
-        qrView.image = qrImage(link)
-        addressLabel.stringValue = "Both devices must be on the same Wi-Fi.\n\(link)"
-        let count = server.connectedPhones
-        phonesLabel.stringValue = count == 0 ? "No phone connected" : count == 1 ? "1 phone connected" : "\(count) phones connected"
-        refreshPermission()
+        pairing.show(PairingView.State(qr: qrImage(link), link: link, phones: server.connectedPhones,
+                                       trusted: AXIsProcessTrusted(), screenAllowed: CGPreflightScreenCaptureAccess(),
+                                       problem: problem))
+        window.setContentSize(pairing.fittingSize)
     }
 
     func refreshPermission() {
-        let trusted = AXIsProcessTrusted()
-        permissionLabel.stringValue = trusted
-            ? "✅ Allowed to control this Mac"
-            : "⚠️ Turn on Palmpad in Privacy & Security → Accessibility, or the phone can't control anything."
-        permissionButton.isHidden = trusted
-        screenButton.isHidden = CGPreflightScreenCaptureAccess()
+        // Only redraws when something was allowed or taken away.
+        let now = (AXIsProcessTrusted(), CGPreflightScreenCaptureAccess())
+        if permissions.map({ $0 != now }) ?? true { permissions = now; refresh() }
     }
 
     @objc func showWindow() {
@@ -252,16 +216,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.activate(ignoringOtherApps: true)
     }
 
-    @objc func openSettings() {
+    func openSettings() {
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
 
-    @objc func allowScreen() {
+    func allowScreen() {
         CGRequestScreenCaptureAccess()
         NSWorkspace.shared.open(URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")!)
     }
 
-    @objc func newCode() {
+    func newCode() {
         server.token = Server.randomHex(16)
         UserDefaults.standard.set(server.token, forKey: "token")
         server.disconnectAll()

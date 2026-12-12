@@ -65,9 +65,10 @@ On the secure page, the iPhone talks directly to the Mac over HTTPS. Palmpad's n
 
 ```sh
 ./build.sh
+./dmg.sh    # optional: the installer disk image
 ```
 
-Needs the Xcode command line tools. The app is written to `build/`.
+Needs the Xcode command line tools. The app is written to `build/` and the disk image to `dist/`. `dmg.sh` has the Finder lay out the installer window, so macOS may ask once to let your terminal control it.
 
 ## License
 
