@@ -4,7 +4,7 @@ A small Cloudflare Worker that lets the air mouse work with no setup on the iPho
 
 iPhones only share motion with secure (HTTPS) pages, and a secure page needs a certificate the
 iPhone trusts. Let's Encrypt gives those out for free, but only for real domain names. So each Mac
-gets a random name like `k7x2m9qa4d.palmpad.dedyn.io` that points at its address on its own
+gets a random name like `k7x2m9qa4d.palmpad.examleet.com` that points at its address on its own
 network, and gets its own Let's Encrypt certificate for that name.
 
 This worker sits between the Macs and deSEC, the free DNS service that holds the names. It keeps
@@ -46,8 +46,10 @@ You need a deSEC account, a Cloudflare account and Node.js.
 
 1. **deSEC.** Sign up at [desec.io](https://desec.io). Read the terms of use first; if unsure
    whether one account may serve an app's users, ask their support. Then:
-   - Create a dedyn.io domain, for example `palmpad.dedyn.io`. Each account gets one.
-   - Create an API token. If you're offered the choice, limit it to this domain.
+   - Add a managed zone, such as `palmpad.examleet.com`. In the parent zone, delegate it to
+     `ns1.desec.io` and `ns2.desec.org`. Check that a public resolver returns its SOA record.
+   - Create a token with a default deny policy and write access to `A` and `TXT` records in
+     this zone. See [deSEC's token policies](https://desec.readthedocs.io/en/latest/auth/tokens.html#token-scoping-policies).
 2. **Cloudflare.** Sign up at [cloudflare.com](https://cloudflare.com), then in this folder:
 
    ```bash
@@ -58,8 +60,7 @@ You need a deSEC account, a Cloudflare account and Node.js.
    npx wrangler kv namespace create NAMES
    ```
 
-   Put the id it prints into `wrangler.toml`, and set `DOMAIN` there if your domain isn't
-   `palmpad.dedyn.io`.
+   Put the namespace ID and the deSEC zone name (`DOMAIN`) into `wrangler.toml`.
 
    ```bash
    npx wrangler secret put DESEC_TOKEN

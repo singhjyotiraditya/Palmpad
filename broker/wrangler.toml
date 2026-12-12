@@ -5,9 +5,8 @@ compatibility_date = "2026-12-01"
 
 [vars]
 # The deSEC domain the names go under.
-DOMAIN = "palmpad.dedyn.io"
+DOMAIN = "palmpad.examleet.com"
 
 [[kv_namespaces]]
 binding = "NAMES"
-# Replace with the id that `npx wrangler kv namespace create NAMES` prints.
-id = "REPLACE-WITH-YOUR-KV-NAMESPACE-ID"
+id = "fe76dfdc16404b4caf2c8cd9f8dc729f"

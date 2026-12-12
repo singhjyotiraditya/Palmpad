@@ -47,8 +47,8 @@ final class Server {
     }
 
     /// The same page and remote over HTTPS, which iPhones need before they share motion data.
-    func startSecure(port: UInt16, identity: SecIdentity, profile: Data, loopbackOnly: Bool) throws {
-        guard let tls = tlsOptions(identity) else { return }
+    func startSecure(port: UInt16, identity: sec_identity_t, profile: Data, loopbackOnly: Bool) throws {
+        let tls = tlsOptions(identity)
         try listen(port: port, tls: tls, loopbackOnly: loopbackOnly)
         securePort = port
         self.profile = profile
@@ -56,8 +56,8 @@ final class Server {
 
     /// The page on this Mac's public name, with its Let's Encrypt certificate. Called again with
     /// each new certificate; phones already connected stay connected.
-    func startPublic(port: UInt16, identity: SecIdentity, host: String, loopbackOnly: Bool, attempt: Int = 0) {
-        guard let tls = tlsOptions(identity) else { return }
+    func startPublic(port: UInt16, identity: sec_identity_t, host: String, loopbackOnly: Bool, attempt: Int = 0) {
+        let tls = tlsOptions(identity)
         if let old = publicListener {
             old.cancel()
             listeners.removeAll { $0 === old }
@@ -90,10 +90,9 @@ final class Server {
         }
     }
 
-    private func tlsOptions(_ identity: SecIdentity) -> NWProtocolTLS.Options? {
+    private func tlsOptions(_ identity: sec_identity_t) -> NWProtocolTLS.Options {
         let tls = NWProtocolTLS.Options()
-        guard let local = sec_identity_create(identity) else { return nil }
-        sec_protocol_options_set_local_identity(tls.securityProtocolOptions, local)
+        sec_protocol_options_set_local_identity(tls.securityProtocolOptions, identity)
         sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
         return tls
     }

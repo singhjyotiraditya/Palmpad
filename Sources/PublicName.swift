@@ -4,7 +4,7 @@ import Network
 import Security
 import SystemConfiguration
 
-/// A public name for this Mac, like k7x2m9qa4d.palmpad.dedyn.io, with a certificate from
+/// A public name for this Mac, like k7x2m9qa4d.palmpad.examleet.com, with a certificate from
 /// Let's Encrypt. iPhones trust it with no setup, so the air mouse works right after scanning.
 ///
 /// The name points at the Mac's address on your own network, so only phones on that network can
@@ -12,10 +12,10 @@ import SystemConfiguration
 /// Mac change only its own name. The certificate's key is made here and never leaves the Mac.
 /// If any of this fails, Palmpad keeps using its own certificate (Certificates.swift).
 final class PublicName: @unchecked Sendable {   // one update() at a time; PublicPage sees to that
-    /// Palmpad's name service. Empty turns the public name off. Fill in after deploying broker/.
-    static let service = ""
+    static let service = "https://palmpad-names.adsi123qwe.workers.dev"
     static let letsEncrypt = "https://acme-v02.api.letsencrypt.org/directory"
     static let nameServers: [(String, UInt16)] = [("ns1.desec.io", 53), ("ns2.desec.org", 53)]
+    private static let dnsSettle: TimeInterval = 120
 
     struct Settings {
         var service: URL
@@ -23,12 +23,12 @@ final class PublicName: @unchecked Sendable {   // one update() at a time; Publi
         var nameServers: [(String, UInt16)] // asked directly, to see when a record is live
         var folder: URL
         var address: String? = nil         // a fixed address, for tests
-        var settle: TimeInterval = 10      // extra wait for every copy of a new record
+        var settle: TimeInterval = PublicName.dnsSettle
         var recheck: TimeInterval = 86400  // how often to ask Let's Encrypt when to renew
     }
 
     struct Ready {
-        let identity: SecIdentity
+        let identity: sec_identity_t
         let host: String
         let serial: String
     }
@@ -46,7 +46,8 @@ final class PublicName: @unchecked Sendable {   // one update() at a time; Publi
                 return (String(parts[0]), port)
             }
             return Settings(service: service, directory: directory, nameServers: servers,
-                            folder: URL(fileURLWithPath: folder), address: environment["PHONEREMOTE_ADDRESS"], settle: 0,
+                            folder: URL(fileURLWithPath: folder), address: environment["PHONEREMOTE_ADDRESS"],
+                            settle: environment["PHONEREMOTE_DNS_SETTLE"] == "1" ? Self.dnsSettle : 0,
                             recheck: TimeInterval(environment["PHONEREMOTE_RECHECK"] ?? "") ?? 86400)
         }
         // `defaults write local.phoneremote nameService/acmeDirectory <url>` points at test servers.
@@ -226,11 +227,11 @@ final class PublicName: @unchecked Sendable {   // one update() at a time; Publi
         _ = try? await names.call("/v1/challenge/clear", ["name": name])
     }
 
-    /// Asks the domain's own name servers until each has the record. Answering before then would
-    /// fail the check, and Let's Encrypt allows only a few failures an hour.
+    /// Waits for both nameservers, then gives their replicas time to catch up before asking
+    /// Let's Encrypt to check the record from its own locations.
     private func waitForRecord(_ name: String, _ value: String) async throws {
         var live = Set<Int>()
-        let deadline = Date().addingTimeInterval(180)
+        let deadline = Date().addingTimeInterval(300)
         while Date() < deadline {
             for (index, server) in settings.nameServers.enumerated() where !live.contains(index) {
                 if await DNS.text(name, server: server.0, port: server.1).contains(value) { live.insert(index) }

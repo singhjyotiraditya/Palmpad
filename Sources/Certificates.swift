@@ -9,7 +9,7 @@ import Security
 /// stand in for a real website. Everything is made with the openssl that comes with macOS.
 enum Certificates {
     struct Ready {
-        let identity: SecIdentity
+        let identity: sec_identity_t
         let profile: Data      // the authority, as a profile for the iPhone to install
     }
 
@@ -87,7 +87,7 @@ enum Certificates {
     // MARK: Using them
 
     /// A certificate and its key, ready for the TLS listener. `ca` adds a certificate the file lacks.
-    static func identity(cert: URL, key: URL, ca: URL?, folder: URL) -> SecIdentity? {
+    static func identity(cert: URL, key: URL, ca: URL?, folder: URL) -> sec_identity_t? {
         let bundle = folder.appendingPathComponent("server.p12")
         let password = Server.randomHex(16)
         defer { try? FileManager.default.removeItem(at: bundle) }
@@ -102,7 +102,13 @@ enum Certificates {
         guard SecPKCS12Import(data as CFData, options as CFDictionary, &items) == errSecSuccess,
               let first = (items as? [[String: Any]])?.first,
               let identity = first[kSecImportItemIdentity as String] else { return nil }
-        return (identity as! SecIdentity)
+        let leaf = identity as! SecIdentity
+        // Network.framework sends the leaf from the identity. Include the public chain's
+        // intermediates so the phone can verify it without fetching them separately.
+        if ca == nil, let chain = first[kSecImportItemCertChain as String] as? [SecCertificate], chain.count > 1 {
+            return sec_identity_create_with_certificates(leaf, Array(chain.dropFirst()) as CFArray)
+        }
+        return sec_identity_create(leaf)
     }
 
     private static func der(_ pem: URL) -> Data? {

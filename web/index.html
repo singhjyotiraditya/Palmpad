@@ -277,9 +277,20 @@
   #controlsNote:empty { display:none; }
 
   /* Air mouse: hold the pad and turn the phone. */
-  .air #pad.held { background:var(--ink); }
-  .air #pad.held #hint, .air #pad.held #hint strong { color:#fff; }
-  .air #pad.held #hint svg { color:#fff; }
+  /* Hold still: a ring fills around the finger, then the pad dims while the phone steers. */
+  @property --fill { syntax:'<angle>'; inherits:false; initial-value:0deg; }
+  .touch.charging::before { content:""; position:absolute; inset:-7px; border-radius:50%;
+    background:conic-gradient(var(--ink) var(--fill), transparent 0);
+    -webkit-mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    mask:radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 2.5px));
+    animation:charge 400ms linear forwards; }
+  .touch.steering::before { content:""; position:absolute; inset:-7px; border-radius:50%; border:3px solid var(--ink); }
+  @keyframes charge { to { --fill:360deg; } }
+  #pad { transition:background 200ms ease; }
+  #pad { border-radius:0 0 28px 28px; }   /* the card rounds the top */
+  #pad.held { background:#e9eaec; }
+  /* Makes iPhones tick: toggling a switch is the one haptic a web page can play. */
+  #tick { position:fixed; left:-100px; top:0; width:1px; height:1px; overflow:hidden; opacity:0; pointer-events:none; }
   #airSheet .lead { margin:0 4px 4px; color:var(--muted); font-size:15px; line-height:21px; }
   .steps { list-style:none; margin:0; padding:4px 0; border-radius:28px; background:var(--card); flex:none; }
   .steps li { display:flex; align-items:center; gap:14px; padding:14px 16px 14px 18px; font-size:16px; line-height:21px; font-weight:600; }
@@ -483,6 +494,8 @@
     </div>
   </div>
 </div>
+
+<label id="tick" aria-hidden="true"><input type="checkbox" switch tabindex="-1"></label>
 
 <div id="airSheet" class="sheet" hidden>
   <div class="panel" role="dialog" aria-label="Set up the air mouse">
@@ -858,6 +871,20 @@ document.querySelectorAll('[data-send]').forEach(button => {
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => button.addEventListener(e, stop));
 });
 
+// ---- Haptics: a tick for clicks and remote buttons, like a real remote ----
+// iPhones tick when a switch is toggled (iOS 18 and later). It only works in answer to a tap, so
+// it is called from click and lift handlers. Elsewhere it does nothing, which is harmless.
+const tickSwitch = $('tick');
+function tick() {
+  // Clicking the switch focuses it, which would close the iPhone keyboard; give focus straight back.
+  const typing = document.activeElement;
+  tickSwitch.click();
+  if (typing && typing !== document.body && document.activeElement !== typing) typing.focus({ preventScroll: true });
+}
+document.addEventListener('click', e => {
+  if (e.target.closest('[data-send], #toggles .toggle, #apps button, #outputs button')) tick();
+}, true);
+
 // ---- Trackpad ----
 const pad = $('pad');
 const fingers = new Map();
@@ -912,7 +939,7 @@ pad.addEventListener('pointerdown', e => {
   e.preventDefault();
   try { pad.setPointerCapture(e.pointerId); } catch {}
   showTouch(e);
-  if (!airOn) $('hint').classList.add('gone');
+  if (!pad.classList.contains('held')) $('hint').classList.add('gone');
   if (!fingers.size) {
     gesture = { start: e.timeStamp, most: 0, travel: 0, mode: null, dragging: false,
                 afterTap: e.timeStamp - lastTap < 280, from: null, spread: 0, zoomed: 0 };
@@ -921,7 +948,8 @@ pad.addEventListener('pointerdown', e => {
   gesture.most = Math.max(gesture.most, fingers.size);
   gesture.from = center();
   gesture.spread = gesture.zoomed = spread();
-  airHold(fingers.size === 1);
+  // One finger may become the air mouse by holding still; a second finger ends that.
+  if (fingers.size === 1 && airReady()) waitForHold(e.pointerId); else endAir();
 });
 
 pad.addEventListener('pointermove', e => {
@@ -935,7 +963,8 @@ pad.addEventListener('pointermove', e => {
   const count = fingers.size;
 
   if (gesture.most === 1) {
-    if (gesture.travel < 4 || airOn) return;
+    if (!gesture.air && holdTimer && gesture.travel >= STILL) cancelHold();
+    if (gesture.air || gesture.travel < (holdTimer ? STILL : 4)) return;
     if (gesture.afterTap && !gesture.dragging) { gesture.dragging = true; send({ t: 'down' }); }
     const g = gain(Math.hypot(dx, dy) / dt) * 1.5 * $('speed').value;
     queue('m', dx * g, dy * g);
@@ -967,15 +996,15 @@ pad.addEventListener('pointermove', e => {
 function lift(e, cancelled) {
   hideTouch(e);
   if (!fingers.delete(e.pointerId) || !gesture) return;
-  airHold(false);
+  endAir();
   if (fingers.size) return;
   const g = gesture; gesture = null;
   flush();
-  if (g.dragging) { send({ t: 'up' }); return; }
+  if (g.dragging) { send({ t: 'up' }); tick(); return; }
   const tap = !cancelled && e.timeStamp - g.start < 300 && g.travel < 10 * g.most && !g.mode;
   if (!tap) return;
-  if (g.most === 1) { send({ t: 'click', b: 'left' }); lastTap = e.timeStamp; }
-  else if (g.most === 2) send({ t: 'click', b: 'right' });
+  if (g.most === 1) { send({ t: 'click', b: 'left' }); lastTap = e.timeStamp; tick(); armMotion(); }
+  else if (g.most === 2) { send({ t: 'click', b: 'right' }); tick(); }
 }
 pad.addEventListener('pointerup', e => lift(e, false));
 pad.addEventListener('pointercancel', e => lift(e, true));
@@ -1162,7 +1191,11 @@ $('settings').onclick = settings.open;
 // ---- Air mouse: hold the pad and turn the phone ----
 // iPhones only share motion with HTTPS pages, so the plain page shows how to set that up.
 const secure = location.protocol === 'https:';
-let securePort = null, airOn = false, airLast = 0, airMoved = 0, trustTimer = 0, padSaysTimer = 0;
+let securePort = null, airLast = 0, airMoved = 0, trustTimer = 0, padSaysTimer = 0;
+// Hold one finger still this long and the pad becomes the air mouse until you lift it.
+const HOLD = 400, STILL = 6;
+let holdTimer = 0, motion = 'off';   // off, asking, on or denied
+let airWanted = localStorage.getItem('air') !== 'off';
 // The Mac's public name (like k7x2m9qa4d.palmpad.dedyn.io) has a Let's Encrypt certificate, which
 // iPhones trust with no setup. It only answers if this network's DNS lets the name through.
 let publicAddress = null, publicWorks = false;
@@ -1197,29 +1230,70 @@ async function checkTrust() {
 }
 $('airGet').onclick = () => { $('airStep1').classList.add('got', 'done'); };
 $('airGo').onclick = () => { if (!window.open(secureAddress(), '_blank')) location.href = secureAddress(); };
+// The button turns the air mouse on or off; it is never a mode the pad is stuck in.
 $('airToggle').onclick = () => {
   if (!secure) { airSheet.open(); checkTrust(); clearInterval(trustTimer); trustTimer = setInterval(checkTrust, 2000); return; }
-  if (airOn) return setAir(false);
-  // iOS asks once, and only in answer to a tap, so this must happen before anything waits.
+  airWanted = !(airWanted && motion === 'on');
+  localStorage.setItem('air', airWanted ? 'on' : 'off');
+  if (airWanted) armMotion(true);
+  else { window.removeEventListener('devicemotion', onMotion); motion = 'off'; padSays('Air mouse off', 'Turn it on again with this button'); }
+  showAirState();
+};
+// iOS only lets a tap ask for motion. The button asks the first time; after that, any tap on the
+// pad switches it back on quietly, since iOS remembers the answer.
+function armMotion(fromButton) {
+  if (!secure || !airWanted || motion === 'on' || motion === 'asking' || typeof DeviceMotionEvent === 'undefined') return;
+  if (!fromButton && localStorage.getItem('airAllowed') !== 'yes') return;
+  motion = 'asking';
   const asking = typeof DeviceMotionEvent.requestPermission === 'function' ? DeviceMotionEvent.requestPermission() : Promise.resolve('granted');
   asking.then(answer => {
-    if (answer === 'granted') setAir(true);
-    else padSays('Motion access is off', 'Close Palmpad, open it again and allow it');
-  }).catch(() => padSays('Motion access is off', 'Close Palmpad, open it again and allow it'));
-};
-function setAir(on) {
-  airOn = on;
-  document.body.classList.toggle('air', on);
-  $('airToggle').classList.toggle('on', on);
-  $('airToggle').setAttribute('aria-pressed', on);
-  if (on) window.addEventListener('devicemotion', onMotion); else window.removeEventListener('devicemotion', onMotion);
+    motion = answer === 'granted' ? 'on' : 'denied';
+    if (motion === 'on') {
+      localStorage.setItem('airAllowed', 'yes');
+      window.addEventListener('devicemotion', onMotion);
+      if (fromButton) padSays('Hold still, then turn your phone', 'Let go to stop');
+    } else padSays('Motion access is off', 'Close Palmpad, open it again and allow it');
+    showAirState();
+  }).catch(() => { motion = 'off'; showAirState(); });
+}
+const airReady = () => secure && airWanted && motion === 'on';
+function showAirState() {
+  $('airToggle').classList.toggle('on', airReady());
+  $('airToggle').setAttribute('aria-pressed', airReady());
+  showHint();
+}
+function waitForHold(id) {
+  cancelHold();
+  touches.get(id)?.classList.add('charging');
+  holdTimer = setTimeout(() => {
+    holdTimer = 0;
+    touches.get(id)?.classList.replace('charging', 'steering');
+    if (!gesture || fingers.size !== 1 || gesture.travel >= STILL) return;
+    gesture.air = true;
+    gesture.steerFrom = performance.now() + 150;   // the dim shows first, so a resting thumb is no surprise
+    airLast = 0; airMoved = 0;
+    pad.classList.add('held');
+    $('hint').classList.remove('gone');
+    showHint();
+  }, HOLD);
+}
+function cancelHold() {
+  clearTimeout(holdTimer); holdTimer = 0;
+  touches.forEach(dot => dot.classList.remove('charging', 'steering'));
+}
+function endAir() {
+  cancelHold();
+  if (gesture) gesture.air = false;
+  if (!pad.classList.contains('held')) return;
+  pad.classList.remove('held');
+  $('hint').classList.add('gone');
   showHint();
 }
 function showHint() {
   if (padSaysTimer) return;
-  const held = airOn && pad.classList.contains('held');
-  const [icon, title, line] = !airOn ? ['trackpad', 'Tap to click', 'Two fingers to scroll']
-    : held ? ['air', 'Turn your phone', 'Let go to stop'] : ['air', 'Hold and turn your phone', 'Tap to click · Let go to stop'];
+  const held = pad.classList.contains('held');
+  const [icon, title, line] = held ? ['air', 'Turn your phone', 'Let go to stop']
+    : airReady() ? ['trackpad', 'Tap to click', 'Two fingers to scroll · Hold still to steer'] : ['trackpad', 'Tap to click', 'Two fingers to scroll'];
   $('hint').querySelector('use').setAttribute('href', '#i-' + icon);
   $('hint').querySelector('strong').textContent = title;
   $('hint').querySelector('span').textContent = line;
@@ -1231,17 +1305,11 @@ function padSays(title, line) {
   clearTimeout(padSaysTimer);
   padSaysTimer = setTimeout(() => { padSaysTimer = 0; showHint(); }, 5000);
 }
-function airHold(on) {
-  if (!airOn) return;
-  pad.classList.toggle('held', on);
-  airLast = 0; airMoved = 0;
-  showHint();
-}
 // Left and right follow turning around the up-down line, however the phone is held;
 // up and down follow tilting its top. Small wobbles are ignored, and faster turns travel further.
 function onMotion(e) {
   const r = e.rotationRate;
-  if (!airOn || !r || !gesture || gesture.most !== 1 || !fingers.size) return;
+  if (!r || !gesture?.air || gesture.most !== 1 || fingers.size !== 1 || performance.now() < gesture.steerFrom) return;
   const now = e.timeStamp, dt = airLast ? Math.min(Math.max((now - airLast) / 1000, 0.004), 0.05) : 1 / 60;
   airLast = now;
   const a = e.accelerationIncludingGravity;
