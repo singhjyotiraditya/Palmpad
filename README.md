@@ -25,7 +25,7 @@
 
 *Screens shown with sample data.*
 
-- **Trackpad** with adjustable pointer speed, and an optional screen preview you can tap. Clicks and remote buttons give a small tick on iOS 17.4 to 26.4; newer versions of iOS block this for web pages
+- **Trackpad** with adjustable pointer and scroll speed, and an optional screen preview you can tap. Clicks and remote buttons give a small tick on iOS 17.4 to 26.4; newer versions of iOS block this for web pages
 - **Air mouse**: hold one finger still on the pad until the ring fills, then turn your phone to move the pointer. Lift to stop. Moving your finger, tapping and two-finger gestures work as usual, so there is no mode to switch. iPhones only share motion with secure pages: Palmpad opens a trusted HTTPS page for your Mac when your network supports it. If the secure address is unavailable, the air mouse button walks you through installing the local profile on your iPhone
 - **Apps**: switch between open apps, browser tabs and desktops, or tap + to open any app on your Mac
 - **App pages**: hold Chrome, Claude or ChatGPT to search, switch tabs or ask a question
@@ -47,7 +47,7 @@ A Mac with Apple silicon running macOS 14 or later, and an iPhone on the same Wi
 
 ## Updating from 1.3
 
-Quit Palmpad on your Mac and replace the app with 1.4. The first HTTPS certificate can take a few minutes. Then open Palmpad on your iPhone:
+Quit Palmpad on your Mac and replace the app with the latest version. The first HTTPS certificate can take a few minutes. Then open Palmpad on your iPhone:
 
 - **Scanning the QR code in Safari:** When your Mac's HTTPS address is ready, Safari opens it automatically. You can add that page to your Home Screen from the Share menu.
 - **Using an old Home Screen icon that opens the plain page:** Tap the air mouse button, then **Open the secure page**. In Safari, tap **Share → Add to Home Screen**. Once the new icon works, delete the old one and set your pointer speed and saved VS Code commands again.
