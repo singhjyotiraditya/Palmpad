@@ -23,25 +23,55 @@ func loadPage() -> Data {
     return data
 }
 
-func makeIcon() -> Data {
-    let image = NSImage(size: NSSize(width: 180, height: 180), flipped: false) { rect in
-        NSColor(calibratedRed: 0.09, green: 0.10, blue: 0.13, alpha: 1).setFill()
+/// The Palmpad mark (the "P" in docs/logo-light.svg) on a full black square, drawn at any size.
+/// iOS rounds the corners of home screen icons itself, so the square is left square.
+func makeIcon(size: Int) -> Data {
+    let image = NSImage(size: NSSize(width: size, height: size), flipped: true) { rect in
+        NSColor.black.setFill()
         rect.fill()
-        let style = NSImage.SymbolConfiguration(pointSize: 80, weight: .medium)
-            .applying(.init(paletteColors: [.white]))
-        if let symbol = NSImage(systemSymbolName: "cursorarrow.motionlines", accessibilityDescription: nil)?
-            .withSymbolConfiguration(style) {
-            let size = symbol.size
-            symbol.draw(in: NSRect(x: (rect.width - size.width) / 2, y: (rect.height - size.height) / 2,
-                                   width: size.width, height: size.height))
-        }
+        // The mark is designed on a 128-point square, in the same y-down coordinates as the SVG.
+        let transform = NSAffineTransform()
+        transform.scale(by: rect.width / 128)
+        transform.concat()
+        NSColor.white.set()
+        let p = NSBezierPath()
+        p.move(to: NSPoint(x: 38, y: 101))
+        p.appendArc(from: NSPoint(x: 38, y: 31), to: NSPoint(x: 56, y: 31), radius: 18)
+        p.appendArc(from: NSPoint(x: 92, y: 31), to: NSPoint(x: 92, y: 49), radius: 18)
+        p.appendArc(from: NSPoint(x: 92, y: 85), to: NSPoint(x: 74, y: 85), radius: 18)
+        p.line(to: NSPoint(x: 38, y: 85))
+        p.lineWidth = 12
+        p.lineCapStyle = .round
+        p.lineJoinStyle = .round
+        p.stroke()
+        NSBezierPath(ovalIn: NSRect(x: 56, y: 49, width: 18, height: 18)).fill()
         return true
     }
-    return Apps.png(image, size: 180) ?? Data()
+    return Apps.png(image, size: size) ?? Data()
+}
+
+/// Everything the phone needs to put Palmpad on its home screen, by path.
+/// The page asks for these with a ?v= number; change it in index.html when the icon changes,
+/// so iOS fetches the new picture instead of reusing the one it saved before.
+func makeHomeScreenFiles() -> [String: (type: String, body: Data)] {
+    let manifest = """
+    {"name":"Palmpad","short_name":"Palmpad","display":"standalone","background_color":"#f1f2f3","theme_color":"#f1f2f3",
+     "icons":[{"src":"/apple-touch-icon.png?v=2","sizes":"180x180","type":"image/png"},
+              {"src":"/icon-192.png?v=2","sizes":"192x192","type":"image/png"},
+              {"src":"/icon-512.png?v=2","sizes":"512x512","type":"image/png"}]}
+    """
+    let touch = makeIcon(size: 180)
+    return [
+        "/apple-touch-icon.png": ("image/png", touch),
+        "/icon.png": ("image/png", touch),   // the old address, for pages saved before
+        "/icon-192.png": ("image/png", makeIcon(size: 192)),
+        "/icon-512.png": ("image/png", makeIcon(size: 512)),
+        "/manifest.webmanifest": ("application/manifest+json", Data(manifest.utf8)),
+    ]
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
-    let server = Server(input: Input(dryRun: false), token: loadToken(), page: loadPage(), icon: makeIcon())
+    let server = Server(input: Input(dryRun: false), token: loadToken(), page: loadPage(), files: makeHomeScreenFiles())
     var window: NSWindow!
     var statusItem: NSStatusItem!
     var activity: NSObjectProtocol?
@@ -177,7 +207,7 @@ let app = NSApplication.shared
 
 if dryRun {
     // Test mode: this Mac only, no window, and nothing is clicked or typed.
-    let server = Server(input: Input(dryRun: true), token: loadToken(), page: loadPage(), icon: makeIcon())
+    let server = Server(input: Input(dryRun: true), token: loadToken(), page: loadPage(), files: makeHomeScreenFiles())
     server.onFailure = { print("failed: \($0)"); exit(1) }
     try server.start(port: port, loopbackOnly: true)
     // Reaches only a VS Code started for testing with the same private socket.

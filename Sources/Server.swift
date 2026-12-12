@@ -13,7 +13,7 @@ final class Server {
     var onFailure: (String) -> Void = { _ in }
 
     private let page: Data
-    private let icon: Data
+    private let files: [String: (type: String, body: Data)]
     private var listener: NWListener?
     private var pointerTimer: Timer?
     private var cleanupTimer: Timer?
@@ -21,13 +21,13 @@ final class Server {
 
     var connectedPhones: Int { clients.values.filter { $0.authed }.count }
 
-    init(input: Input, token: String, page: Data, icon: Data) {
+    init(input: Input, token: String, page: Data, files: [String: (type: String, body: Data)]) {
         self.input = input
         self.screen = Screen(fake: input.dryRun, position: { input.pointer })
         self.projects = Projects(dryRun: input.dryRun)
         self.token = token
         self.page = page
-        self.icon = icon
+        self.files = files
         projects.onChange = { [weak self] in self?.shareProjects() }
     }
 
@@ -147,7 +147,7 @@ final class Server {
                 headers[line[..<colon].lowercased()] = line[line.index(after: colon)...].trimmingCharacters(in: .whitespaces)
             }
         }
-        let path = String(parts[1])
+        let path = String(parts[1].split(separator: "?", maxSplits: 1, omittingEmptySubsequences: false)[0])
 
         if path == "/ws", let key = headers["sec-websocket-key"] {
             let magic = key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
@@ -159,8 +159,8 @@ final class Server {
             readFrames(client)
         } else if path == "/" {
             respond(client, "200 OK", "text/html; charset=utf-8", page)
-        } else if path == "/icon.png" {
-            respond(client, "200 OK", "image/png", icon)
+        } else if let file = files[path] {
+            respond(client, "200 OK", file.type, file.body)
         } else {
             respond(client, "404 Not Found", "text/plain", Data("Not found".utf8))
         }
