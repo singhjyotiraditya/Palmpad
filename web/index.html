@@ -296,6 +296,7 @@
   #airGo { min-height:60px; border-radius:30px; background:var(--ink); color:#fff; font-size:17px; font-weight:600; margin-top:4px; flex:none; }
   #airGo:disabled { background:#d9dadc; color:#8e8e93; transform:none; }
   #airSheet .fine { margin:2px 4px 0; color:var(--muted); font-size:13px; line-height:18px; }
+  #airSheet.easy .steps, #airSheet.easy #airWait { display:none; }
 
   /* A floating tab bar whose highlight glides to the screen you pick. */
   nav { position:relative; display:grid; grid-template-columns:repeat(5, 1fr); flex:none; margin:0 16px max(12px, calc(env(safe-area-inset-bottom) - 14px)); padding:4px; background:var(--card); border-radius:36px; box-shadow:0 8px 24px rgba(0,0,0,.06); }
@@ -490,7 +491,7 @@
       <button class="icon close" aria-label="Close"><svg aria-hidden="true"><use href="#i-check"/></svg></button>
     </div>
     <div class="sheetBody">
-      <p class="lead">Move the pointer by turning your phone. iPhones only share motion with secure pages, so your iPhone needs to trust Palmpad once.</p>
+      <p class="lead" id="airLead">Move the pointer by turning your phone. iPhones only share motion with secure pages, so your iPhone needs to trust Palmpad once.</p>
       <ol class="steps">
         <li id="airStep1"><b>1</b><div>Get Palmpad's profile<small>Tap Allow when your iPhone asks.</small></div><a id="airGet" href="/palmpad.mobileconfig" target="_blank"><svg aria-hidden="true"><use href="#i-download"/></svg>Get</a></li>
         <li><b>2</b><div>Install it<small>Settings → General → VPN &amp; Device Management → Palmpad → Install</small></div></li>
@@ -657,7 +658,7 @@ function connect() {
     if (m.t === 'hello') ws.send(JSON.stringify({ t: 'auth', mac: hmac(token, m.nonce) }));
     else if (m.t === 'ready') {
       ready = true; macName = m.name; opening = null; setStatus(macName, true); warn(m.trusted);
-      securePort = m.secure || null; showAirButton();
+      securePort = m.secure || null; publicAddress = m.public || null; showAirButton(); tryPublic();
       asked = 0; picture = null; askPicture();
       if ($('appsTab').classList.contains('on')) send({ t: 'apps' });
       for (const id in appIcons) if (!appIcons[id]) delete appIcons[id];   // asked for, but lost with the old connection
@@ -665,6 +666,7 @@ function connect() {
       if (page?.kind === 'vscode') { coding = null; watchProjects(); }
     }
     else if (m.t === 'pong') warn(m.trusted);
+    else if (m.t === 'public') { publicAddress = m.url; showAirButton(); tryPublic(); }
     else if (m.t === 'apps') showApps(m.list);
     else if (m.t === 'installed') { installed = m.list; showInstalled(); }
     else if (m.t === 'icons') gotIcons(m.icons);
@@ -1161,14 +1163,31 @@ $('settings').onclick = settings.open;
 // iPhones only share motion with HTTPS pages, so the plain page shows how to set that up.
 const secure = location.protocol === 'https:';
 let securePort = null, airOn = false, airLast = 0, airMoved = 0, trustTimer = 0, padSaysTimer = 0;
+// The Mac's public name (like k7x2m9qa4d.palmpad.dedyn.io) has a Let's Encrypt certificate, which
+// iPhones trust with no setup. It only answers if this network's DNS lets the name through.
+let publicAddress = null, publicWorks = false;
 const airSheet = makeSheet($('airSheet'), () => clearInterval(trustTimer));
-const secureAddress = () => `https://${location.hostname}:${securePort}/${location.hash}`;
+const secureAddress = () => publicWorks ? `${publicAddress}/#${token}` : `https://${location.hostname}:${securePort}/${location.hash}`;
 function showAirButton() {
-  $('airToggle').hidden = secure ? typeof DeviceMotionEvent === 'undefined' : !securePort;
+  $('airToggle').hidden = secure ? typeof DeviceMotionEvent === 'undefined' : !(securePort || publicAddress);
   if (securePort) $('airGet').href = `/palmpad.mobileconfig`;
 }
+async function answers(base) {
+  const stop = new AbortController();
+  setTimeout(() => stop.abort(), 4000);
+  try { return (await fetch(`${base}/ping`, { cache: 'no-store', signal: stop.signal })).ok; } catch { return false; }
+}
+async function tryPublic() {
+  if (secure || !publicAddress || publicWorks || !(await answers(publicAddress))) return;
+  publicWorks = true;
+  // In Safari, go straight there. A Home Screen app would open Safari, so it waits for the air mouse button.
+  if (!navigator.standalone) return location.replace(secureAddress());
+  $('airSheet').classList.add('easy');
+  $('airLead').textContent = 'Move the pointer by turning your phone. It needs Palmpad\'s secure page, which your iPhone already trusts.';
+  $('airGo').disabled = false;
+}
 async function checkTrust() {
-  if (!securePort) return;
+  if (!securePort || publicWorks) return;
   let trusted = false;
   try { trusted = (await fetch(`https://${location.hostname}:${securePort}/ping`, { cache: 'no-store' })).ok; } catch {}
   document.querySelectorAll('.steps li').forEach((li, i) => li.classList.toggle('done', trusted || (i === 0 && li.classList.contains('got'))));

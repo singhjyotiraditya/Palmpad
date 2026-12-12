@@ -1,0 +1,13 @@
+# Cloudflare settings for Palmpad's name service. See README.md for the steps.
+name = "palmpad-names"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+# The deSEC domain the names go under.
+DOMAIN = "palmpad.dedyn.io"
+
+[[kv_namespaces]]
+binding = "NAMES"
+# Replace with the id that `npx wrangler kv namespace create NAMES` prints.
+id = "REPLACE-WITH-YOUR-KV-NAMESPACE-ID"

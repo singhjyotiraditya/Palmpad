@@ -86,12 +86,14 @@ enum Certificates {
 
     // MARK: Using them
 
-    private static func identity(cert: URL, key: URL, ca: URL, folder: URL) -> SecIdentity? {
+    /// A certificate and its key, ready for the TLS listener. `ca` adds a certificate the file lacks.
+    static func identity(cert: URL, key: URL, ca: URL?, folder: URL) -> SecIdentity? {
         let bundle = folder.appendingPathComponent("server.p12")
         let password = Server.randomHex(16)
         defer { try? FileManager.default.removeItem(at: bundle) }
-        guard openssl(["pkcs12", "-export", "-inkey", key.path, "-in", cert.path, "-certfile", ca.path,
-                       "-passout", "env:PALMPAD_PASS", "-out", bundle.path], environment: ["PALMPAD_PASS": password]),
+        let extra = ca.map { ["-certfile", $0.path] } ?? []
+        guard openssl(["pkcs12", "-export", "-inkey", key.path, "-in", cert.path] + extra
+                      + ["-passout", "env:PALMPAD_PASS", "-out", bundle.path], environment: ["PALMPAD_PASS": password]),
               let data = FileManager.default.contents(atPath: bundle.path) else { return nil }
         var options: [String: Any] = [kSecImportExportPassphrase as String: password]
         // Kept in memory only, so nothing is added to your keychain.
@@ -142,20 +144,27 @@ enum Certificates {
 
     private static func randomSerial() -> String { Server.randomHex(15) }
 
-    private static func lockDown(_ file: URL) {
+    static func lockDown(_ file: URL) {
         try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: file.path)
     }
 
-    private static func openssl(_ arguments: [String], environment: [String: String] = [:]) -> Bool {
+    static func openssl(_ arguments: [String], environment: [String: String] = [:]) -> Bool {
+        run(arguments, environment: environment) != nil
+    }
+
+    /// What openssl printed, or nil if it failed.
+    static func run(_ arguments: [String], environment: [String: String] = [:]) -> String? {
+        let output = Pipe()
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/bin/openssl")
         process.arguments = arguments
         process.environment = ProcessInfo.processInfo.environment.merging(environment) { $1 }
         process.standardInput = FileHandle.nullDevice
-        process.standardOutput = FileHandle.nullDevice
+        process.standardOutput = output
         process.standardError = FileHandle.nullDevice
-        guard (try? process.run()) != nil else { return false }
+        guard (try? process.run()) != nil else { return nil }
+        let printed = output.fileHandleForReading.readDataToEndOfFile()
         process.waitUntilExit()
-        return process.terminationStatus == 0
+        return process.terminationStatus == 0 ? String(decoding: printed, as: UTF8.self) : nil
     }
 }
