@@ -8,13 +8,17 @@ final class Server {
     let input: Input
     let screen: Screen
     let projects: Projects
+    let controls: Controls
     var token: String
     var onChange: () -> Void = {}
     var onFailure: (String) -> Void = { _ in }
 
     private let page: Data
     private let files: [String: (type: String, body: Data)]
-    private var listener: NWListener?
+    private var listeners: [NWListener] = []
+    /// Set once the HTTPS page is ready: its port, and the profile that makes the iPhone trust it.
+    private(set) var securePort: UInt16?
+    var profile: Data?
     private var pointerTimer: Timer?
     private var cleanupTimer: Timer?
     private var clients: [ObjectIdentifier: Client] = [:]
@@ -25,6 +29,7 @@ final class Server {
         self.input = input
         self.screen = Screen(fake: input.dryRun, position: { input.pointer })
         self.projects = Projects(dryRun: input.dryRun)
+        self.controls = Controls(dryRun: input.dryRun)
         self.token = token
         self.page = page
         self.files = files
@@ -32,9 +37,27 @@ final class Server {
     }
 
     func start(port: UInt16, loopbackOnly: Bool) throws {
+        try listen(port: port, tls: nil, loopbackOnly: loopbackOnly)
+        let cleanup = Timer(timeInterval: 3, repeats: true) { [weak self] _ in self?.dropSilentPhones() }
+        RunLoop.main.add(cleanup, forMode: .common)
+        cleanupTimer = cleanup
+    }
+
+    /// The same page and remote over HTTPS, which iPhones need before they share motion data.
+    func startSecure(port: UInt16, identity: SecIdentity, profile: Data, loopbackOnly: Bool) throws {
+        let tls = NWProtocolTLS.Options()
+        guard let local = sec_identity_create(identity) else { return }
+        sec_protocol_options_set_local_identity(tls.securityProtocolOptions, local)
+        sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
+        try listen(port: port, tls: tls, loopbackOnly: loopbackOnly)
+        securePort = port
+        self.profile = profile
+    }
+
+    private func listen(port: UInt16, tls: NWProtocolTLS.Options?, loopbackOnly: Bool) throws {
         let tcp = NWProtocolTCP.Options()
         tcp.noDelay = true
-        let parameters = NWParameters(tls: nil, tcp: tcp)
+        let parameters = NWParameters(tls: tls, tcp: tcp)
         parameters.allowLocalEndpointReuse = true
         let endpointPort = NWEndpoint.Port(rawValue: port)!
         if loopbackOnly {
@@ -48,11 +71,7 @@ final class Server {
         }
         listener.newConnectionHandler = { [weak self] connection in self?.accept(connection) }
         listener.start(queue: .main)
-        self.listener = listener
-
-        let cleanup = Timer(timeInterval: 3, repeats: true) { [weak self] _ in self?.dropSilentPhones() }
-        RunLoop.main.add(cleanup, forMode: .common)
-        cleanupTimer = cleanup
+        listeners.append(listener)
     }
 
     /// A phone that locks or leaves the Wi-Fi often vanishes without closing its connection.
@@ -159,6 +178,12 @@ final class Server {
             readFrames(client)
         } else if path == "/" {
             respond(client, "200 OK", "text/html; charset=utf-8", page)
+        } else if path == "/palmpad.mobileconfig", let profile {
+            // The iPhone offers to install this; it holds no secrets.
+            respond(client, "200 OK", "application/x-apple-aspen-config", profile)
+        } else if path == "/ping" {
+            // Lets the plain page check whether the iPhone trusts the HTTPS one yet.
+            respond(client, "200 OK", "text/plain", Data("ok".utf8), extra: "Access-Control-Allow-Origin: *\r\n")
         } else if let file = files[path] {
             respond(client, "200 OK", file.type, file.body)
         } else {
@@ -166,8 +191,8 @@ final class Server {
         }
     }
 
-    private func respond(_ client: Client, _ status: String, _ type: String, _ body: Data) {
-        var reply = Data("HTTP/1.1 \(status)\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\nConnection: close\r\n\r\n".utf8)
+    private func respond(_ client: Client, _ status: String, _ type: String, _ body: Data, extra: String = "") {
+        var reply = Data("HTTP/1.1 \(status)\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\n\(extra)Connection: close\r\n\r\n".utf8)
         reply.append(body)
         client.connection.send(content: reply, completion: .contentProcessed { _ in client.connection.cancel() })
     }
@@ -218,7 +243,9 @@ final class Server {
                 return client.connection.send(content: nil, isComplete: true, completion: .contentProcessed { _ in client.connection.cancel() })
             }
             client.authed = true
-            send(client, ["t": "ready", "name": Host.current().localizedName ?? "Mac", "trusted": input.dryRun || AXIsProcessTrusted()])
+            var ready: [String: Any] = ["t": "ready", "name": Host.current().localizedName ?? "Mac", "trusted": input.dryRun || AXIsProcessTrusted()]
+            if let securePort { ready["secure"] = Int(securePort) }
+            send(client, ready)
             onChange()
             return
         }
@@ -276,6 +303,22 @@ final class Server {
             Actions.tab(action, id: id, dryRun: input.dryRun) { [weak self, weak client] worked in
                 if let client { self?.send(client, ["t": "did", "a": "tab", "ok": worked]) }
             }
+        case "controls": send(client, controls.state(wifiInUse: phoneUsesWiFi))
+        case "set":
+            guard let key = message["k"] as? String else { return }
+            controls.set(key, message["v"], id: message["id"], wifiInUse: phoneUsesWiFi) { [weak self, weak client] worked in
+                guard let self, let client else { return }
+                if !worked { self.send(client, ["t": "unset", "k": key]) }
+                // Volume and brightness come in a stream while you slide, so their answers wait for the next look.
+                guard key != "volume", key != "bright" else { return }
+                DispatchQueue.main.asyncAfter(deadline: .now() + (key == "wifi" || key == "bluetooth" ? 1.5 : 0.4)) { [weak self, weak client] in
+                    guard let self, let client else { return }
+                    self.send(client, self.controls.state(wifiInUse: self.phoneUsesWiFi))
+                }
+            }
+        case "sys":
+            guard let action = message["a"] as? String else { return }
+            controls.system(action)
         case "secret":
             guard let text = message["d"] as? String, let hidden = openSecret(client, text), hidden["t"] as? String == "projects" else { return }
             handleProjects(client, hidden)
@@ -292,6 +335,11 @@ final class Server {
             input.click(right: message["b"] as? String == "right", at: point)
         default: input.handle(message)
         }
+    }
+
+    /// Whether any phone reaches this Mac through its Wi-Fi.
+    private var phoneUsesWiFi: Bool {
+        clients.values.contains { $0.authed && $0.connection.currentPath?.usesInterfaceType(.wifi) == true }
     }
 
     private func sign(_ text: String) -> HMAC<SHA256>.MAC {

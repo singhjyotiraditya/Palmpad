@@ -15,6 +15,20 @@ func loadToken() -> String {
     return token
 }
 
+/// Starts the HTTPS page once its certificates are ready; making them takes a moment the first time.
+func startSecure(_ server: Server, host: String, folder: URL, loopbackOnly: Bool) {
+    DispatchQueue.global(qos: .utility).async {
+        guard let ready = Certificates.prepare(host: host, folder: folder) else {
+            print("secure page: certificates could not be made"); fflush(stdout); return
+        }
+        DispatchQueue.main.async {
+            do { try server.startSecure(port: port + 1, identity: ready.identity, profile: ready.profile, loopbackOnly: loopbackOnly) }
+            catch { print("secure page: \(error.localizedDescription)"); fflush(stdout) }
+            if dryRun { print("secure server on port \(port + 1) for \(host)"); fflush(stdout) }
+        }
+    }
+}
+
 func loadPage() -> Data {
     let path = environment["PHONEREMOTE_PAGE"] ?? Bundle.main.path(forResource: "index", ofType: "html") ?? ""
     guard let data = FileManager.default.contents(atPath: path) else {
@@ -92,7 +106,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         server.onFailure = { [weak self] message in
             self?.phonesLabel.stringValue = "Could not start: \(message). Is Palmpad already running?"
         }
-        do { try server.start(port: port, loopbackOnly: false); server.projects.start() }
+        do {
+            try server.start(port: port, loopbackOnly: false)
+            server.projects.start()
+            let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+                .appendingPathComponent("Palmpad/Certificates", isDirectory: true)
+            startSecure(server, host: localName + ".local", folder: folder, loopbackOnly: false)
+        }
         catch { server.onFailure(error.localizedDescription) }
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.refreshPermission() }
         // Shows the system prompt that adds this app to the Accessibility list.
@@ -149,10 +169,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window.center()
     }
 
-    var link: String {
-        let name = SCDynamicStoreCopyLocalHostName(nil) as String? ?? "localhost"
-        return "http://\(name).local:\(port)/#\(server.token)"
-    }
+    var localName: String { SCDynamicStoreCopyLocalHostName(nil) as String? ?? "localhost" }
+
+    var link: String { "http://\(localName).local:\(port)/#\(server.token)" }
 
     func qrImage(_ text: String) -> NSImage? {
         let filter = CIFilter.qrCodeGenerator()
@@ -212,6 +231,10 @@ if dryRun {
     try server.start(port: port, loopbackOnly: true)
     // Reaches only a VS Code started for testing with the same private socket.
     if let socket = environment["PHONEREMOTE_SOCKET"] { server.projects.start(socket: socket) }
+    // Test certificates live wherever the test says, never with the real ones.
+    if let folder = environment["PHONEREMOTE_CERTS"] {
+        startSecure(server, host: "palmpad-test.local", folder: URL(fileURLWithPath: folder), loopbackOnly: true)
+    }
     print("test server on http://127.0.0.1:\(port)")
     fflush(stdout)
     app.setActivationPolicy(.prohibited)

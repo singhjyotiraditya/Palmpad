@@ -1,6 +1,6 @@
 import AppKit
 
-/// What you can do in Chrome, Slack, Claude and ChatGPT by holding their card on the phone.
+/// What you can do in Chrome, Claude and ChatGPT by holding their card on the phone.
 /// VS Code has a page too, but its projects and terminals are in Projects.swift.
 ///
 /// The phone only ever names an action from the fixed lists here. Where it can, an action presses
@@ -11,7 +11,6 @@ enum Actions {
     static func kind(_ app: NSRunningApplication) -> String {
         switch app.bundleIdentifier {
         case "com.google.Chrome": return "chrome"
-        case "com.tinyspeck.slackmacgap": return "slack"
         case "com.anthropic.claudefordesktop": return "claude"
         case "com.openai.codex": return "chatgpt"
         case "com.microsoft.VSCode": return "vscode"
@@ -69,14 +68,6 @@ enum Actions {
         case ("chrome", "incognito"): return bringForward(app) && pressMenu(app, "N", .shift)
         case ("chrome", "new"): return bringForward(app) && pressMenu(app, "N")
         case ("chrome", "newTab"): return bringForward(app) && pressMenu(app, "T")
-
-        // Slack ignores presses on its menu, so these use its shortcuts.
-        case ("slack", "jump"): return jump(to: text, app)
-        case ("slack", "unreads"): return shortcut(0, [.maskCommand, .maskShift], app)
-        case ("slack", "activity"): return shortcut(46, [.maskCommand, .maskShift], app)
-        case ("slack", "threads"): return shortcut(17, [.maskCommand, .maskShift], app)
-        case ("slack", "messages"): return shortcut(40, [.maskCommand, .maskShift], app)
-        case ("slack", "mute"): return shortcut(49, [.maskCommand, .maskShift], app)
 
         case ("claude", "chat"): return ask(text, "claude://claude.ai/new", app)
         case ("claude", "code"): return ask(text, "claude://code/new", app)
@@ -140,34 +131,6 @@ enum Actions {
             usleep(50_000)
         }
         return true
-    }
-
-    // MARK: Slack
-
-    /// Opens Slack's "Switch to Channel" box, types the name and goes to the first match.
-    /// Nothing is typed unless that box has just appeared: it must be a list you pick from, which
-    /// the place you write messages is not, and it must be new, so a name can't end up in a chat.
-    private static func jump(to name: String, _ app: NSRunningApplication) -> Bool {
-        let name = name.filter { !$0.isNewline }
-        guard !name.isEmpty, bringForward(app) else { return false }
-        let before = focusedField(app)?.label
-        let typed = { () -> String? in
-            guard let field = focusedField(app), field.role == kAXComboBoxRole, field.label != before else { return nil }
-            return visible(field.value)
-        }
-        key(40, .maskCommand, to: app)
-        guard wait(4, until: { typed() == "" }) else { return false }
-        type(name, to: app)
-        if wait(2, until: { typed() == visible(name) }) {
-            usleep(600_000)   // gives Slack time to find it
-            if isFront(app), typed() == visible(name) {
-                key(36, to: app)
-                if wait(2, until: { typed() == nil }) { return true }
-            }
-        }
-        // No match, or something got in the way: close the box again.
-        if typed() != nil { key(53, to: app) }
-        return false
     }
 
     /// Text without spaces or the invisible characters some apps keep in their fields.
@@ -331,7 +294,7 @@ enum Actions {
     /// Called when an app's page opens. Apps take a moment to start describing their fields, so ask early.
     static func prepare(pid: pid_t) {
         queue.async {
-            if let app = NSRunningApplication(processIdentifier: pid), ["slack", "claude", "chatgpt"].contains(kind(app)) { _ = focusedField(app) }
+            if let app = NSRunningApplication(processIdentifier: pid), ["claude", "chatgpt"].contains(kind(app)) { _ = focusedField(app) }
         }
     }
 
@@ -350,7 +313,7 @@ enum Actions {
         return true
     }
 
-    /// Types in chunks of a few letters, because Slack loses some when they come one by one.
+    /// Types in chunks of a few letters, because some apps lose letters that come one by one.
     private static func type(_ text: String, to app: NSRunningApplication) {
         var chunk: [UInt16] = []
         func post() {
