@@ -76,6 +76,8 @@ section { padding:120px 0 0; }
 .meta { margin-top:18px; font-size:14px; color:var(--muted); display:flex; gap:8px 18px; justify-content:center; flex-wrap:wrap; }
 .meta span { display:inline-flex; align-items:center; gap:6px; }
 .meta svg { width:16px; height:16px; color:var(--good); stroke-width:2; }
+.product-hunt { display:inline-block; max-width:100%; margin-top:24px; border-radius:10px; }
+.product-hunt img { height:auto; }
 
 .stage { position:relative; height:clamp(560px, 62vw, 700px); margin-top:72px; }
 .stage::before { content:''; position:absolute; left:50%; top:16%; width:min(900px, 100%); height:70%; transform:translateX(-50%); background:radial-gradient(closest-side, #fff, rgba(255,255,255,0)); }
@@ -269,6 +271,9 @@ footer nav { font-size:14px; gap:20px; }
     <span><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>macOS 14 or later</span>
     <span><svg viewBox="0 0 24 24"><use href="#i-check"/></svg>Apple silicon</span>
   </div>
+  <a class="product-hunt rise" href="https://www.producthunt.com/products/palmpad?embed=true&amp;utm_source=badge-featured&amp;utm_medium=badge&amp;utm_campaign=badge-palmpad" target="_blank" rel="noopener">
+    <img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=1358727&amp;theme=neutral" width="250" height="54" alt="Palmpad on Product Hunt">
+  </a>
   <div class="stage" id="stage">
     <div class="phone l"><img src="apps.png" width="780" height="1560" alt="The Palmpad apps screen, with a grid of Mac apps and buttons to switch tabs and desktops"></div>
     <div class="phone mid"><img src="demo.gif" width="390" height="780" alt="Moving between Palmpad's screens and using the trackpad"></div>
