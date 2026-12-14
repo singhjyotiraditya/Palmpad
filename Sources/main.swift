@@ -15,62 +15,6 @@ func loadToken() -> String {
     return token
 }
 
-/// Starts the HTTPS page once its certificates are ready; making them takes a moment the first time.
-func startSecure(_ server: Server, host: String, folder: URL, loopbackOnly: Bool) {
-    DispatchQueue.global(qos: .utility).async {
-        guard let ready = Certificates.prepare(host: host, folder: folder) else {
-            print("secure page: certificates could not be made"); fflush(stdout); return
-        }
-        DispatchQueue.main.async {
-            do { try server.startSecure(port: port + 1, identity: ready.identity, profile: ready.profile, loopbackOnly: loopbackOnly) }
-            catch { print("secure page: \(error.localizedDescription)"); fflush(stdout) }
-            if dryRun { print("secure server on port \(port + 1) for \(host)"); fflush(stdout) }
-        }
-    }
-}
-
-/// Keeps the page on this Mac's public name going: the first certificate, a new address when the
-/// Mac moves to another network, and renewals. Checked every few minutes; the checks are cheap.
-final class PublicPage: @unchecked Sendable {   // used on the main queue only
-    private let name: PublicName
-    private let server: Server
-    private let loopbackOnly: Bool
-    private var busy = false
-    private var serving: String?   // the serial number of the certificate being served
-    private var timer: Timer?
-
-    init(_ settings: PublicName.Settings, server: Server, loopbackOnly: Bool) {
-        name = PublicName(settings)
-        self.server = server
-        self.loopbackOnly = loopbackOnly
-    }
-
-    func start() {
-        update()
-        let every = dryRun ? TimeInterval(environment["PHONEREMOTE_NAMECHECK"] ?? "") ?? 300 : 300
-        timer = Timer.scheduledTimer(withTimeInterval: every, repeats: true) { [weak self] _ in
-            guard let self, !self.busy, self.name.needsUpdate() else { return }
-            self.update()
-        }
-    }
-
-    private func update() {
-        guard !busy else { return }
-        busy = true
-        let name = self.name
-        Task.detached {
-            let ready = await name.update()
-            DispatchQueue.main.async {
-                self.busy = false
-                guard let ready, ready.serial != self.serving else { return }
-                self.serving = ready.serial
-                self.server.startPublic(port: port + 2, identity: ready.identity, host: ready.host, loopbackOnly: self.loopbackOnly)
-                if dryRun { print("public server on port \(port + 2) for \(ready.host)"); fflush(stdout) }
-            }
-        }
-    }
-}
-
 func loadPage() -> Data {
     let path = environment["PHONEREMOTE_PAGE"] ?? Bundle.main.path(forResource: "index", ofType: "html") ?? ""
     guard let data = FileManager.default.contents(atPath: path) else {
@@ -116,7 +60,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     var window: NSWindow!
     var statusItem: NSStatusItem!
     var activity: NSObjectProtocol?
-    var publicPage: PublicPage?
 
     let pairing = PairingView(frame: .zero)
     var problem: String?
@@ -135,13 +78,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         do {
             try server.start(port: port, loopbackOnly: false)
             server.projects.start()
-            let folder = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-                .appendingPathComponent("Palmpad/Certificates", isDirectory: true)
-            startSecure(server, host: localName + ".local", folder: folder, loopbackOnly: false)
-            if let settings = PublicName.settings(dryRun: false, environment: environment) {
-                publicPage = PublicPage(settings, server: server, loopbackOnly: false)
-                publicPage?.start()
-            }
         }
         catch { server.onFailure(error.localizedDescription) }
         Timer.scheduledTimer(withTimeInterval: 2, repeats: true) { [weak self] _ in self?.refreshPermission() }
@@ -242,16 +178,6 @@ if dryRun {
     try server.start(port: port, loopbackOnly: true)
     // Reaches only a VS Code started for testing with the same private socket.
     if let socket = environment["PHONEREMOTE_SOCKET"] { server.projects.start(socket: socket) }
-    // Test certificates live wherever the test says, never with the real ones.
-    if let folder = environment["PHONEREMOTE_CERTS"] {
-        startSecure(server, host: "palmpad-test.local", folder: URL(fileURLWithPath: folder), loopbackOnly: true)
-    }
-    // A test public name, from test servers the test names.
-    var publicPage: PublicPage?
-    if let settings = PublicName.settings(dryRun: true, environment: environment) {
-        publicPage = PublicPage(settings, server: server, loopbackOnly: true)
-        publicPage?.start()
-    }
     print("test server on http://127.0.0.1:\(port)")
     fflush(stdout)
     app.setActivationPolicy(.prohibited)

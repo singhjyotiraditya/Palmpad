@@ -16,12 +16,6 @@ final class Server {
     private let page: Data
     private let files: [String: (type: String, body: Data)]
     private var listeners: [NWListener] = []
-    /// Set once the HTTPS page is ready: its port, and the profile that makes the iPhone trust it.
-    private(set) var securePort: UInt16?
-    var profile: Data?
-    /// Set once the page is also served on this Mac's public name (PublicName.swift).
-    private(set) var publicAddress: String?
-    private var publicListener: NWListener?
     private var pointerTimer: Timer?
     private var cleanupTimer: Timer?
     private var clients: [ObjectIdentifier: Client] = [:]
@@ -40,69 +34,16 @@ final class Server {
     }
 
     func start(port: UInt16, loopbackOnly: Bool) throws {
-        try listen(port: port, tls: nil, loopbackOnly: loopbackOnly)
+        try listen(port: port, loopbackOnly: loopbackOnly)
         let cleanup = Timer(timeInterval: 3, repeats: true) { [weak self] _ in self?.dropSilentPhones() }
         RunLoop.main.add(cleanup, forMode: .common)
         cleanupTimer = cleanup
     }
 
-    /// The same page and remote over HTTPS, which iPhones need before they share motion data.
-    func startSecure(port: UInt16, identity: sec_identity_t, profile: Data, loopbackOnly: Bool) throws {
-        let tls = tlsOptions(identity)
-        try listen(port: port, tls: tls, loopbackOnly: loopbackOnly)
-        securePort = port
-        self.profile = profile
-    }
-
-    /// The page on this Mac's public name, with its Let's Encrypt certificate. Called again with
-    /// each new certificate; phones already connected stay connected.
-    func startPublic(port: UInt16, identity: sec_identity_t, host: String, loopbackOnly: Bool, attempt: Int = 0) {
-        let tls = tlsOptions(identity)
-        if let old = publicListener {
-            old.cancel()
-            listeners.removeAll { $0 === old }
-            publicListener = nil
-            // The port frees up once the old listener has closed.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                self?.startPublic(port: port, identity: identity, host: host, loopbackOnly: loopbackOnly)
-            }
-            return
-        }
-        do {
-            publicListener = try listen(port: port, tls: tls, loopbackOnly: loopbackOnly) { [weak self] _ in
-                guard let self, let broken = self.publicListener, attempt < 3 else { return }
-                broken.cancel()
-                self.listeners.removeAll { $0 === broken }
-                self.publicListener = nil
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2) {
-                    self.startPublic(port: port, identity: identity, host: host, loopbackOnly: loopbackOnly, attempt: attempt + 1)
-                }
-            }
-        } catch {
-            print("public page: \(error.localizedDescription)")
-            return
-        }
-        let address = "https://\(host):\(port)"
-        if address != publicAddress {
-            publicAddress = address
-            // Phones already open can move to it now.
-            for client in clients.values where client.authed { send(client, ["t": "public", "url": address]) }
-        }
-    }
-
-    private func tlsOptions(_ identity: sec_identity_t) -> NWProtocolTLS.Options {
-        let tls = NWProtocolTLS.Options()
-        sec_protocol_options_set_local_identity(tls.securityProtocolOptions, identity)
-        sec_protocol_options_set_min_tls_protocol_version(tls.securityProtocolOptions, .TLSv12)
-        return tls
-    }
-
-    @discardableResult
-    private func listen(port: UInt16, tls: NWProtocolTLS.Options?, loopbackOnly: Bool,
-                        failed: ((NWError) -> Void)? = nil) throws -> NWListener {
+    private func listen(port: UInt16, loopbackOnly: Bool) throws {
         let tcp = NWProtocolTCP.Options()
         tcp.noDelay = true
-        let parameters = NWParameters(tls: tls, tcp: tcp)
+        let parameters = NWParameters(tls: nil, tcp: tcp)
         parameters.allowLocalEndpointReuse = true
         let endpointPort = NWEndpoint.Port(rawValue: port)!
         if loopbackOnly {
@@ -113,12 +54,11 @@ final class Server {
             : try NWListener(using: parameters, on: endpointPort)
         listener.stateUpdateHandler = { [weak self] state in
             guard case .failed(let error) = state else { return }
-            if let failed { failed(error) } else { self?.onFailure(error.localizedDescription) }
+            self?.onFailure(error.localizedDescription)
         }
         listener.newConnectionHandler = { [weak self] connection in self?.accept(connection) }
         listener.start(queue: .main)
         listeners.append(listener)
-        return listener
     }
 
     /// A phone that locks or leaves the Wi-Fi often vanishes without closing its connection.
@@ -225,12 +165,6 @@ final class Server {
             readFrames(client)
         } else if path == "/" {
             respond(client, "200 OK", "text/html; charset=utf-8", page)
-        } else if path == "/palmpad.mobileconfig", let profile {
-            // The iPhone offers to install this; it holds no secrets.
-            respond(client, "200 OK", "application/x-apple-aspen-config", profile)
-        } else if path == "/ping" {
-            // Lets the plain page check whether the iPhone trusts the HTTPS one yet.
-            respond(client, "200 OK", "text/plain", Data("ok".utf8), extra: "Access-Control-Allow-Origin: *\r\n")
         } else if let file = files[path] {
             respond(client, "200 OK", file.type, file.body)
         } else {
@@ -238,8 +172,8 @@ final class Server {
         }
     }
 
-    private func respond(_ client: Client, _ status: String, _ type: String, _ body: Data, extra: String = "") {
-        var reply = Data("HTTP/1.1 \(status)\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\n\(extra)Connection: close\r\n\r\n".utf8)
+    private func respond(_ client: Client, _ status: String, _ type: String, _ body: Data) {
+        var reply = Data("HTTP/1.1 \(status)\r\nContent-Type: \(type)\r\nContent-Length: \(body.count)\r\nCache-Control: no-store\r\nReferrer-Policy: no-referrer\r\nX-Frame-Options: DENY\r\nConnection: close\r\n\r\n".utf8)
         reply.append(body)
         client.connection.send(content: reply, completion: .contentProcessed { _ in client.connection.cancel() })
     }
@@ -290,9 +224,7 @@ final class Server {
                 return client.connection.send(content: nil, isComplete: true, completion: .contentProcessed { _ in client.connection.cancel() })
             }
             client.authed = true
-            var ready: [String: Any] = ["t": "ready", "name": Host.current().localizedName ?? "Mac", "trusted": input.dryRun || AXIsProcessTrusted()]
-            if let securePort { ready["secure"] = Int(securePort) }
-            if let publicAddress { ready["public"] = publicAddress }
+            let ready: [String: Any] = ["t": "ready", "name": Host.current().localizedName ?? "Mac", "trusted": input.dryRun || AXIsProcessTrusted()]
             send(client, ready)
             onChange()
             return
