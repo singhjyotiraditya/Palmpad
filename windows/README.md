@@ -13,7 +13,7 @@ Closing the window keeps it running near the clock. Right-click the icon there t
 ## What works
 
 Trackpad and gestures, typing, shortcuts (Cmd becomes Ctrl), media keys, browser tabs and virtual desktops,
-Task View, open apps and any Start menu app, volume, laptop screen brightness, keep awake, sleep displays, lock.
+Task View, open apps and any Start menu app, volume, laptop screen brightness, keep awake, sleep displays, lock. The Keyboard tab has a button for Windows voice typing (PC microphone).
 Hold Chrome in the Apps tab for its buttons (search, back, forward, reload, tabs, Incognito) and your open tabs.
 
 ## Not yet
