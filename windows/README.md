@@ -14,10 +14,11 @@ Closing the window keeps it running near the clock. Right-click the icon there t
 
 Trackpad and gestures, typing, shortcuts (Cmd becomes Ctrl), media keys, browser tabs and virtual desktops,
 Task View, open apps and any Start menu app, volume, laptop screen brightness, keep awake, sleep displays, lock.
+Hold Chrome in the Apps tab for its buttons (search, back, forward, reload, tabs, Incognito) and your open tabs.
 
 ## Not yet
 
-Screen preview, Chrome tab list, VS Code helper, Wi-Fi, Bluetooth, dark mode,
+Screen preview, app pages for Claude, ChatGPT and VS Code, Wi-Fi, Bluetooth, dark mode,
 Night Light, external monitor brightness.
 The window uses Figtree if `fonts\Figtree-{Medium,SemiBold,Bold,ExtraBold}.ttf` are there when you build.
 

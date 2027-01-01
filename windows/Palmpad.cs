@@ -27,6 +27,13 @@ namespace Palmpad
         {
             Native.SetProcessDPIAware();
             if (args.Length > 0 && args[0] == "--selftest") return SelfTest();
+            if (args.Length > 0 && args[0] == "--tabs")
+            {
+                // Counts only: tab titles are private.
+                var tabs = Chrome.Tabs();
+                Console.WriteLine("windows " + Apps.ChromeWindows().Count + ", tabs " + tabs.Count + ", in front " + tabs.FindAll(t => (bool)t["now"]).Count);
+                return 0;
+            }
             if (args.Length > 1 && args[0] == "--picture")
             {
                 // Draws the pairing window to a file, with a made-up code, to check the design.
@@ -211,6 +218,7 @@ namespace Palmpad
         public TcpClient Tcp;
         public NetworkStream Stream;
         public volatile bool Authed;
+        public uint Secrets; // how many scrambled messages have been sent, only touched on the Apps thread
         public readonly string Nonce = Program.NewToken();
         readonly object writing = new object();
 
@@ -449,6 +457,25 @@ namespace Palmpad
                 int window = (int)Input.Number(m, "pid", int.MaxValue);
                 Apps.Later(() => { Apps.Activate(window, input.DryRun); Thread.Sleep(300); client.Send("t", "apps", "list", Apps.List()); });
             }
+            else if (type == "do")
+            {
+                int window = (int)Input.Number(m, "pid", int.MaxValue);
+                var action = Text(m, "a");
+                var words = Text(m, "s");
+                Apps.Later(() =>
+                {
+                    client.Send("t", "did", "a", action, "ok", Chrome.Run(window, action, words, input));
+                    Thread.Sleep(300);
+                    client.Send("t", "apps", "list", Apps.List());
+                });
+            }
+            else if (type == "tabs") Apps.Later(() => SendTabs(client));
+            else if (type == "tab")
+            {
+                var action = Text(m, "a");
+                var id = Text(m, "id");
+                Apps.Later(() => client.Send("t", "did", "a", "tab", "ok", Chrome.Tab(action, id, input)));
+            }
             else if (type == "installed") Apps.Later(() => client.Send("t", "installed", "list", Apps.Installed()));
             else if (type == "icons")
             {
@@ -466,6 +493,12 @@ namespace Palmpad
             else if (type == "sys") input.System(Text(m, "a"));
             else input.Handle(m);
             return true;
+        }
+
+        void SendTabs(Client client)
+        {
+            var message = new Dictionary<string, object> { { "t", "tabs" }, { "list", Chrome.Tabs() } };
+            client.Send("t", "secret", "d", Secret.Seal(Token, client.Nonce, ++client.Secrets, new JavaScriptSerializer().Serialize(message)));
         }
 
         void SendControls(Client client)
@@ -641,7 +674,7 @@ namespace Palmpad
             Chord(held.ToArray(), code);
         }
 
-        void Chord(ushort[] held, ushort code)
+        public void Chord(ushort[] held, ushort code)
         {
             foreach (var key in held) Native.Key(key, false);
             Tap(code);

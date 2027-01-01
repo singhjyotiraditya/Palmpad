@@ -215,7 +215,7 @@ namespace Palmpad
                     if (string.IsNullOrEmpty(name) || name.Trim().Length == 0) name = Path.GetFileNameWithoutExtension(program);
                 }
                 var icon = hosted && appId.Length > 0 ? CachedIcon("shell:AppsFolder\\" + appId) : program.Length > 0 ? CachedIcon(program) : "";
-                entry = new Dictionary<string, object> { { "pid", window.ToInt32() }, { "name", name.Trim() }, { "icon", icon }, { "active", window == front }, { "kind", "" } };
+                entry = new Dictionary<string, object> { { "pid", window.ToInt32() }, { "name", name.Trim() }, { "icon", icon }, { "active", window == front }, { "kind", IsChrome(program) ? "chrome" : "" } };
                 seen[identity] = entry;
                 found[name + "\n" + identity] = entry;
                 listed.Add(window.ToInt32());
@@ -228,7 +228,40 @@ namespace Palmpad
         {
             if (!listed.Contains(window)) return;
             if (dryRun) { Console.WriteLine("event: activate " + window); return; }
-            var handle = (IntPtr)window;
+            Raise((IntPtr)window);
+        }
+
+        static bool IsChrome(string program)
+        {
+            return program.EndsWith("\\chrome.exe", StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// Chrome's path if the window is one of Chrome's, or else null.
+        public static string ChromeProgram(IntPtr window)
+        {
+            uint process;
+            GetWindowThreadProcessId(window, out process);
+            var program = ProgramOf(process);
+            return IsChrome(program) ? program : null;
+        }
+
+        /// Chrome's windows, the front one first.
+        public static List<IntPtr> ChromeWindows()
+        {
+            var windows = new List<IntPtr>();
+            EnumWindows((window, data) =>
+            {
+                var kind = new StringBuilder(64);
+                GetClassName(window, kind, kind.Capacity);
+                if (IsWindowVisible(window) && kind.ToString() == "Chrome_WidgetWin_1" && Title(window).Length > 0 && ChromeProgram(window) != null)
+                    windows.Add(window);
+                return true;
+            }, IntPtr.Zero);
+            return windows;
+        }
+
+        public static void Raise(IntPtr handle)
+        {
             // Windows only lets the app that last sent input change the front window; an empty move is enough.
             Native.Mouse(0x0001, 0, 0, 0);
             if (IsIconic(handle)) ShowWindow(handle, 9 /* restore */);
