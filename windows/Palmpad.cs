@@ -160,6 +160,8 @@ namespace Palmpad
 
         static readonly string[,] Words =
         {
+            // Windows only: starts Win+H, which listens through the PC's microphone.
+            { "<h2>Edit</h2>", "<button data-send='{\"t\":\"voice\"}' class=\"wide\"><svg aria-hidden=\"true\"><use href=\"#i-chat\"/></svg>Voice typing (PC mic)</button>\n    <h2>Edit</h2>" },
             { "</style>", HideStyle },
             { "<dt>Tap the preview</dt><dd>Click there</dd>", "" },
             { "<dt>Hold the preview</dt><dd>Right click there</dd>", "" },
@@ -575,6 +577,10 @@ namespace Palmpad
                         break;
                     case "text": Type(Server.Text(m, "s")); break;
                     case "media": Media(Server.Text(m, "k")); break;
+                    case "voice":
+                        if (DryRun) Log("voice typing");
+                        else Chord(new ushort[] { 0x5B }, 0x48); // Win+H
+                        break;
                     case "mission":
                         if (DryRun) Log("task view");
                         else Chord(new ushort[] { 0x5B }, 0x09); // Win+Tab
