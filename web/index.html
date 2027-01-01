@@ -1178,9 +1178,14 @@ const strip = list => `<div class="strip tall">${list.map(([action, icon, name])
 const foot = window => `<div class="strip foot">${window ? `<button data-do="${window}">New window</button>` : ''}<button data-do="hide">Hide</button><button data-do="quit" class="quit">Quit</button></div>`;
 const watch = (note, look = '') => act('watch', 'monitor', 'Watch the screen', note, 'full ' + look);
 
+// Chrome: sites one tap away, each opening in a new tab.
+const sites = [['YouTube', 'https://www.youtube.com/'], ['Netflix', 'https://www.netflix.com/'], ['Prime Video', 'https://www.primevideo.com/'], ['NetMirror', 'https://net11.cc/home']];
+const siteButtons = () => '<h2>Sites</h2><div class="acts">' + sites.map(([name, url]) => `<button data-do="search" data-url="${url}">${I('media')}<span>${name}</span></button>`).join('') + '</div>';
+
 const pages = {
   chrome: ['chrome.', () => ask('search', 'Search or go to a site', 'Open in a new tab', 'search')
     + strip([['back', 'left', 'Back'], ['forward', 'right', 'Forward'], ['reload', 'refresh', 'Reload'], ['reopen', 'history', 'Reopen'], ['incognito', 'private', 'Incognito']])
+    + siteButtons()
     + `<h2>Open tabs <span id="tabCount"></span><button class="plus" data-do="newTab" aria-label="New tab">${I('add')}</button></h2><div class="tabs" id="tabList"></div>` + foot('new')],
   claude: ['claude.', () => compose('Claude', [['chat', 'Chat'], ['code', 'Claude Code']])
     + '<h2>Claude Code</h2><div class="acts">' + act('waiting', 'waiting', 'Waiting for you', 'Sessions that need your answer', 'full black') + act('continue', 'resume', 'Continue last session') + act('code', 'add', 'New session') + '</div>'
@@ -1266,7 +1271,7 @@ function pressAction(button) {
     doIt('front', '', ok => { if (ok) watchScreen(); });
   } else {
     button.classList.add('busy');
-    doIt(action, '', ok => {
+    doIt(action, button.dataset.url || '', ok => {
       if (ok && ['hide', 'quit'].includes(action)) appPage.close();
       // ChatGPT's search is open on the Mac, so bring up the keyboard to type in it.
       if (ok && action === 'find') { appPage.close(); document.querySelector('nav [data-tab="keys"]').click(); }
