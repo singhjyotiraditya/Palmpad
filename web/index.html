@@ -69,15 +69,24 @@
   #hint svg { width:48px; height:48px; margin-bottom:12px; color:var(--ink); stroke-width:1.25; }
   #hint strong { font-size:20px; line-height:26px; font-weight:700; color:var(--text); }
   #hint.gone { opacity:0; }
-  /* A trackpad that floats over every other screen. */
-  #miniToggle, #mini { position:absolute; bottom:calc(env(safe-area-inset-bottom) + 84px); z-index:5; }
-  #miniToggle { right:calc(12px + env(safe-area-inset-right)); width:56px; height:56px; border:0; border-radius:28px; background:#000; color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 28px rgba(0,0,0,.3); }
+  /* A trackpad that floats over every other screen. It looks like the Trackpad screen's card, and covers the bar below until you close it. */
+  #miniToggle { position:absolute; right:calc(12px + env(safe-area-inset-right)); bottom:calc(env(safe-area-inset-bottom) + 84px); z-index:5; width:56px; height:56px; border:0; border-radius:28px; background:#000; color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 28px rgba(0,0,0,.3); }
   #miniToggle svg { width:26px; height:26px; }
-  #mini { left:8px; right:8px; height:min(44%, 380px); overflow:hidden; touch-action:none; display:flex; align-items:center; justify-content:center; border-radius:32px; background:var(--card); color:rgba(0,0,0,.35); font-size:13px; box-shadow:0 14px 44px rgba(0,0,0,.28); animation:enter 300ms var(--out) both; }
+  #mini { position:absolute; left:0; right:0; bottom:0; z-index:5; height:min(54%, 460px); padding-bottom:env(safe-area-inset-bottom); display:flex; flex-direction:column; overflow:hidden; border-radius:32px 32px 0 0; background:var(--card); box-shadow:0 -10px 40px rgba(0,0,0,.16); animation:enter 300ms var(--out) both; }
   #mini[hidden] { display:none; }
+  #miniPad { position:relative; overflow:hidden; flex:1; touch-action:none; display:flex; align-items:center; justify-content:center; }
+  #miniPad > svg { width:48px; height:48px; stroke-width:1.25; color:var(--ink); pointer-events:none; }
+  #miniShut { position:absolute; top:12px; right:12px; z-index:1; width:44px; height:44px; min-height:44px; background:var(--bg); }
   body[data-tab="trackpad"] #miniToggle, body[data-tab="trackpad"] #mini { display:none; }
   body:not([data-tab="trackpad"]) section.on, body:not([data-tab="trackpad"]) .sheetBody { padding-bottom:76px; }
-  body.typing #miniToggle, body.typing #mini { bottom:12px; }
+  body.typing #miniToggle { bottom:12px; }
+  /* Type into whatever is focused on the computer, from either trackpad. */
+  .pcSearch { padding:8px 8px 0; }
+  .pcSearch.ask input:focus, .pcSearch.ask input:focus-visible { box-shadow:none; outline:none; }
+  .pcSearch.ask input { min-height:48px; padding:8px 56px 8px 20px; background:var(--bg); border-radius:24px; }
+  .pcSearch.ask .go { right:12px; top:12px; width:40px; height:40px; min-height:40px; }
+  #mini .pcSearch { margin-right:60px; }
+  body.searching nav { display:none; }
   .touch { position:absolute; left:-36px; top:-36px; width:72px; height:72px; pointer-events:none; }
   .touch::after { content:""; position:absolute; inset:0; border-radius:50%; background:rgba(0,0,0,.09); animation:press 250ms var(--out); transition:opacity 250ms ease, transform 250ms var(--out); }
   .touch.gone::after { opacity:0; transform:scale(1.25); }
@@ -338,6 +347,7 @@
   <section id="trackpad" class="on">
     <div id="preview"><canvas id="screen" width="4" height="3"></canvas><div id="previewNote"></div></div>
     <div class="slab">
+      <form class="ask pcSearch"><input type="text" placeholder="Type on your Mac" aria-label="Type on your Mac" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter"><button class="go" aria-label="Enter"><svg aria-hidden="true"><use href="#i-enter"/></svg></button></form>
       <div id="pad"><div id="hint"><svg aria-hidden="true"><use href="#i-trackpad"/></svg><strong>Tap to click</strong><span>Two fingers to scroll</span></div></div>
       <div class="grid" id="clicks">
         <button data-send='{"t":"click","b":"left"}' class="main">Click</button>
@@ -446,7 +456,11 @@
 </main>
 
 <button id="miniToggle" aria-label="Open the pop-up trackpad"><svg aria-hidden="true"><use href="#i-trackpad"/></svg></button>
-<div id="mini" role="group" aria-label="Pop-up trackpad. Swipe down diagonally to close" hidden>Tap to click</div>
+<div id="mini" role="group" aria-label="Pop-up trackpad" hidden>
+  <button id="miniShut" class="icon" aria-label="Close the pop-up trackpad"><svg aria-hidden="true"><use href="#i-exit"/></svg></button>
+  <form class="ask pcSearch"><input type="text" placeholder="Type on your Mac" aria-label="Type on your Mac" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter"><button class="go" aria-label="Enter"><svg aria-hidden="true"><use href="#i-enter"/></svg></button></form>
+  <div id="miniPad"><svg aria-hidden="true"><use href="#i-trackpad"/></svg></div>
+</div>
 
 <nav>
   <button data-tab="trackpad" class="on"><svg aria-hidden="true"><use href="#i-trackpad"/></svg><span>Trackpad</span></button>
@@ -980,33 +994,64 @@ function lift(e, cancelled) {
   flush();
   if (g.dragging) { send({ t: 'up' }); tick(); return; }
   // A quick diagonal flick down closes the pop-up. Slower strokes only move the pointer.
-  if (!cancelled && e.currentTarget === $('mini') && g.most === 1 && e.timeStamp - g.start < 300
+  if (!cancelled && e.currentTarget === $('miniPad') && g.most === 1 && e.timeStamp - g.start < 300
       && isDiagonal(e.clientX - g.x, e.clientY - g.y, 90) && e.clientY > g.y) { showMini(false); return; }
   const tap = !cancelled && e.timeStamp - g.start < 300 && g.travel < 10 * g.most && !g.mode;
   if (!tap) return;
   if (g.most === 1) { send({ t: 'click', b: 'left' }); lastTap = e.timeStamp; }
   else if (g.most === 2) { send({ t: 'click', b: 'right' }); tick(); }
 }
-for (const surface of [pad, $('mini')]) {
+for (const surface of [pad, $('miniPad')]) {
   surface.addEventListener('pointerdown', touchDown);
   surface.addEventListener('pointermove', touchMove);
   surface.addEventListener('pointerup', e => lift(e, false));
   surface.addEventListener('pointercancel', e => lift(e, true));
 }
-tickable($('mini'));
+tickable($('miniPad'));
 
+// ---- Typing from a trackpad ----
+// What you type appears on the computer as you go, like on the Keyboard tab. The button presses Enter.
+for (const form of document.querySelectorAll('.pcSearch')) {
+  const box = form.querySelector('input'), go = form.querySelector('.go');
+  let sent = '';
+  const mirror = () => {
+    const before = Array.from(sent), after = Array.from(box.value);
+    let same = 0;
+    while (same < before.length && same < after.length && before[same] === after[same]) same++;
+    for (let i = same; i < before.length; i++) send({ t: 'key', k: 'delete' });
+    const added = after.slice(same).join('');
+    if (added) send({ t: 'text', s: added });
+    sent = box.value;
+    go.classList.toggle('on', !!sent);
+  };
+  box.addEventListener('input', e => { if (!e.isComposing) mirror(); });
+  box.addEventListener('compositionend', mirror);
+  // Delete with nothing left here still deletes on the computer.
+  box.addEventListener('keydown', e => { if (e.key === 'Backspace' && !box.value) send({ t: 'key', k: 'delete' }); });
+  box.onfocus = box.onblur = () => setTimeout(fit);
+  go.addEventListener('pointerdown', e => e.preventDefault()); // keeps the keyboard up
+  form.onsubmit = e => {
+    e.preventDefault();
+    mirror();
+    send({ t: 'key', k: 'return' });
+    box.value = sent = '';
+    go.classList.remove('on');
+  };
+}
 // ---- Pop-up trackpad ----
-// Open it with the button or a diagonal swipe up; close it with a diagonal swipe down.
+// Open it with the button or a diagonal swipe up; close it with the cross or a diagonal swipe down.
 // A swipe up that starts on a pad moves the pointer instead.
 function isDiagonal(x, y, least) {
   const slope = Math.abs(y) / Math.abs(x);
   return Math.abs(x) >= least && Math.abs(y) >= least && slope >= 0.5 && slope <= 2;
 }
 function showMini(open) {
+  if (!open && $('mini').contains(document.activeElement)) document.activeElement.blur();
   $('mini').hidden = !open;
   $('miniToggle').hidden = open;
 }
 $('miniToggle').onclick = () => showMini(true);
+$('miniShut').onclick = () => showMini(false);
 let swipe = null;
 document.addEventListener('touchstart', e => {
   const from = e.touches[0];
@@ -1684,8 +1729,9 @@ function fullHeight() {
 }
 function fit() {
   const field = document.activeElement;
-  const open = !!visible && (field === $('type') || field === $('find') || $('appBody').contains(field)) && window.innerHeight - visible.height > 150;
+  const open = !!visible && (field === $('type') || field === $('find') || $('appBody').contains(field) || !!field?.closest('.pcSearch')) && window.innerHeight - visible.height > 150;
   document.body.classList.toggle('typing', open && field === $('type'));
+  document.body.classList.toggle('searching', open && !!field.closest('.pcSearch'));
   document.documentElement.style.height = document.body.style.height = open ? visible.height + 'px' : fullHeight();
   if (window.scrollY) window.scrollTo(0, 0);
 }

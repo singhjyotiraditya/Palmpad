@@ -36,7 +36,7 @@
 
 ## Windows (early version)
 
-Works: the trackpad with screen preview, keyboard, media keys, open apps and the app launcher, volume, laptop screen brightness, keep awake, sleep the displays and lock. Hold Chrome or Microsoft Edge for search, navigation, open tabs and one-tap video sites. On every other screen, a floating button (or a diagonal swipe up) opens a pop-up trackpad; a quick diagonal swipe down closes it. The Keyboard tab can also start Windows voice typing, which listens through the PC's microphone.
+Works: the trackpad with screen preview, keyboard, media keys, open apps and the app launcher, volume, laptop screen brightness, keep awake, sleep the displays and lock. Hold Chrome or Microsoft Edge for search, navigation, open tabs and one-tap video sites. On every other screen, a floating button (or a diagonal swipe up) opens a pop-up trackpad; the cross or a quick diagonal swipe down closes it. Both trackpads have a bar that types into whatever field is focused on the computer, with an Enter button. The Keyboard tab can also start Windows voice typing, which listens through the PC's microphone.
 
 Not yet on Windows: the Claude, ChatGPT and VS Code pages, Wi-Fi, Bluetooth, dark mode, Night Light and external monitor brightness. More in [windows/README.md](windows/README.md).
 
