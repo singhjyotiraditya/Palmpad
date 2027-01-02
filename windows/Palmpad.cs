@@ -49,6 +49,14 @@ namespace Palmpad
                 Console.WriteLine("area " + rect.Width + "x" + rect.Height + ", " + jpeg.Length / 1024 + " KB, capture " + captured + " ms, scramble " + (clock.ElapsedMilliseconds - captured) + " ms");
                 return 0;
             }
+            if (args.Length > 0 && args[0] == "--update-check")
+            {
+                // Looks only. A date after it pretends this exe was built then.
+                var built = args.Length > 1 ? DateTime.Parse(args[1]).ToUniversalTime() : Updater.Built();
+                var found = Updater.Check(built);
+                Console.WriteLine("built " + built.ToString("u") + ", " + (found == null ? "up to date" : "newer release: " + found.Url));
+                return 0;
+            }
             if (args.Length > 1 && args[0] == "--picture")
             {
                 // Draws the pairing window to a file, with a made-up code, to check the design.
@@ -59,7 +67,7 @@ namespace Palmpad
                     using (var g = Graphics.FromImage(picture))
                     {
                         g.ScaleTransform(2, 2);
-                        PairingForm.Draw(g, code, sample, 1);
+                        PairingForm.Draw(g, code, sample, 1, args.Length > 2);
                     }
                     picture.Save(args[1], ImageFormat.Png);
                 }
@@ -81,6 +89,8 @@ namespace Palmpad
                 Console.WriteLine("test server on http://127.0.0.1:" + port);
                 Thread.Sleep(Timeout.Infinite);
             }
+
+            Updater.Tidy(args);
 
             bool first;
             using (new Mutex(true, "PalmpadForWindows", out first))
