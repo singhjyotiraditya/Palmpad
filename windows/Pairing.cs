@@ -111,6 +111,10 @@ namespace Palmpad
         Bitmap code;
         int phones;
         bool quitting;
+        static RectangleF UpdateArea; // the round download button, where it was last drawn
+        Updater update;                // a newer release, once one is found
+        bool looking, installing;
+        readonly MenuItem updateItem = new MenuItem("Check for updates");
         bool byNumber; // the QR code holds the PC's name, unless the phone can't find it that way
 
         public PairingForm(Server server)
@@ -139,9 +143,15 @@ namespace Palmpad
                     Redraw(true);
                     Reveal();
                 }),
+                updateItem,
                 new MenuItem("Quit Palmpad", delegate { quitting = true; Close(); }),
             });
             tray.DoubleClick += delegate { Reveal(); };
+            tray.BalloonTipClicked += delegate { Reveal(); };
+            updateItem.Click += delegate { if (update != null) Install(); else Look(true); };
+            var daily = new System.Windows.Forms.Timer { Interval = 6 * 60 * 60 * 1000 };
+            daily.Tick += delegate { Look(false); };
+            daily.Start();
 
             var timer = new System.Windows.Forms.Timer { Interval = 2000 };
             timer.Tick += delegate { Redraw(false); };
@@ -151,6 +161,7 @@ namespace Palmpad
                 server.Ui = SynchronizationContext.Current;
                 server.Changed = () => { if (IsHandleCreated) BeginInvoke((Action)(() => Redraw(false))); };
                 Redraw(true);
+                Look(false);
             };
         }
 
@@ -167,6 +178,63 @@ namespace Palmpad
             Show();
             WindowState = FormWindowState.Normal;
             Activate();
+        }
+
+        /// Asks GitHub for a newer release, without holding up the window.
+        void Look(bool asked)
+        {
+            if (looking || installing) return;
+            looking = true;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                Updater found = null;
+                var failed = false;
+                try { found = Updater.Check(Updater.Built()); }
+                catch (Exception) { failed = true; } // no internet, or GitHub is busy
+                BeginInvoke((Action)(() =>
+                {
+                    looking = false;
+                    if (failed)
+                    {
+                        if (asked) tray.ShowBalloonTip(3000, "Palmpad", "Couldn't check for updates.", ToolTipIcon.Warning);
+                        return;
+                    }
+                    var fresh = update == null && found != null;
+                    update = found;
+                    updateItem.Text = update == null ? "Check for updates" : "Update Palmpad";
+                    if (fresh) tray.ShowBalloonTip(5000, "A new Palmpad is ready", "Click the download button to update.", ToolTipIcon.Info);
+                    else if (asked && update == null) tray.ShowBalloonTip(3000, "Palmpad", "You have the latest version.", ToolTipIcon.Info);
+                    Invalidate();
+                }));
+            });
+        }
+
+        void Install()
+        {
+            if (installing || update == null) return;
+            if (MessageBox.Show("Download the new Palmpad and restart it?\nYour phone reconnects by itself.", "Palmpad", MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+            installing = true;
+            var wanted = update;
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                Exception problem = null;
+                try { wanted.Install(); }
+                catch (Exception e) { problem = e; }
+                BeginInvoke((Action)(() =>
+                {
+                    installing = false;
+                    if (problem != null)
+                    {
+                        // For example, a folder Palmpad may not write to.
+                        if (MessageBox.Show("Couldn't update: " + problem.Message + "\nOpen the download page instead?", "Palmpad", MessageBoxButtons.YesNo) == DialogResult.Yes)
+                            System.Diagnostics.Process.Start(Updater.Page);
+                        return;
+                    }
+                    Updater.Restart();
+                    quitting = true;
+                    Close();
+                }));
+            });
         }
 
         void NewCode()
@@ -210,7 +278,7 @@ namespace Palmpad
         protected override void OnPaint(PaintEventArgs e)
         {
             e.Graphics.ScaleTransform(scale, scale);
-            Draw(e.Graphics, code, url, phones);
+            Draw(e.Graphics, code, url, phones, update != null);
         }
 
         static void Write(Graphics g, string text, float size, string weight, Color color, RectangleF area, StringAlignment align)
@@ -228,7 +296,7 @@ namespace Palmpad
             }
         }
 
-        public static void Draw(Graphics g, Bitmap code, string url, int phones)
+        public static void Draw(Graphics g, Bitmap code, string url, int phones, bool newer)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
@@ -244,6 +312,19 @@ namespace Palmpad
             Brand.Fill(g, Brand.Card, pill, 16);
             using (var dot = new SolidBrush(phones == 0 ? Color.FromArgb(199, 199, 199) : Brand.Good)) g.FillEllipse(dot, pill.X + 13, 23, 8, 8);
             Write(g, words, 13, "SemiBold", Brand.Text, new RectangleF(pill.X + 28, 11, width - 26, 32), StringAlignment.Near);
+
+            UpdateArea = newer ? new RectangleF(pill.X - 40, 11, 32, 32) : RectangleF.Empty;
+            if (newer)
+            {
+                Brand.Fill(g, Brand.Ink, UpdateArea, 16);
+                using (var pen = new Pen(Color.White, 2) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+                {
+                    float x = UpdateArea.X + 16, y = UpdateArea.Y;
+                    g.DrawLine(pen, x, y + 9, x, y + 19);
+                    g.DrawLines(pen, new[] { new PointF(x - 4.5f, y + 15), new PointF(x, y + 19.5f), new PointF(x + 4.5f, y + 15) });
+                    g.DrawLine(pen, x - 6, y + 24, x + 6, y + 24);
+                }
+            }
 
             Brand.Fill(g, Brand.Card, new RectangleF(18, 58, 336, 385), 28);
             Write(g, "scan to connect.", 21, "ExtraBold", Brand.Ink, new RectangleF(38, 76, 296, 28), StringAlignment.Center);
@@ -276,7 +357,7 @@ namespace Palmpad
         protected override void OnMouseMove(MouseEventArgs e)
         {
             var at = Unscaled(e.Location);
-            Cursor = NewCodeButton.Contains(at) || LinkArea.Contains(at) ? Cursors.Hand : Cursors.Default;
+            Cursor = NewCodeButton.Contains(at) || LinkArea.Contains(at) || UpdateArea.Contains(at) ? Cursors.Hand : Cursors.Default;
         }
 
         protected override void OnMouseClick(MouseEventArgs e)
@@ -284,6 +365,7 @@ namespace Palmpad
             var at = Unscaled(e.Location);
             if (e.Button != MouseButtons.Left) return;
             if (NewCodeButton.Contains(at)) NewCode();
+            else if (UpdateArea.Contains(at)) Install();
             else if (LinkArea.Contains(at) && url.Length > 0) Clipboard.SetText(url);
         }
 
