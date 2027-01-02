@@ -14,18 +14,20 @@ Closing the window keeps it running near the clock. Right-click the icon there t
 
 Trackpad and gestures, typing, shortcuts (Cmd becomes Ctrl), media keys, browser tabs and virtual desktops,
 Task View, open apps and any Start menu app, volume, laptop screen brightness, keep awake, sleep displays, lock. The Keyboard tab has a button for Windows voice typing (PC microphone).
-Hold Chrome in the Apps tab for its buttons (search, back, forward, reload, tabs, Incognito) and your open tabs.
+Hold Chrome or Edge in the Apps tab for its buttons (search, back, forward, reload, tabs, Incognito or InPrivate) and your open tabs.
+
+The screen button on the Trackpad tab shows the PC's screen on the phone. Tap it to click there.
 
 ## Not yet
 
-Screen preview, app pages for Claude, ChatGPT and VS Code, Wi-Fi, Bluetooth, dark mode,
+App pages for Claude, ChatGPT and VS Code, Wi-Fi, Bluetooth, dark mode,
 Night Light, external monitor brightness.
 The window uses Figtree if `fonts\Figtree-{Medium,SemiBold,Bold,ExtraBold}.ttf` are there when you build.
 
 ## Good to know
 
 - Windows blocks input to apps running as administrator unless Palmpad also runs as administrator.
-- The QR code holds the PC's local IP address. If that changes, scan again.
+- The QR code holds the PC's name (`name.local`), so a new IP address doesn't matter. If your phone can't find the PC that way, right-click the icon near the clock and choose **Use the IP address**.
 - As in the Mac version, the connection is plain HTTP, so typed text is not encrypted on the Wi-Fi.
 - The page comes from `..\web\index.html`; the wording and hidden features are adjusted in `Palmpad.cs`.
 

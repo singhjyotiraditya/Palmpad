@@ -215,7 +215,7 @@ namespace Palmpad
                     if (string.IsNullOrEmpty(name) || name.Trim().Length == 0) name = Path.GetFileNameWithoutExtension(program);
                 }
                 var icon = hosted && appId.Length > 0 ? CachedIcon("shell:AppsFolder\\" + appId) : program.Length > 0 ? CachedIcon(program) : "";
-                entry = new Dictionary<string, object> { { "pid", window.ToInt32() }, { "name", name.Trim() }, { "icon", icon }, { "active", window == front }, { "kind", IsChrome(program) ? "chrome" : "" } };
+                entry = new Dictionary<string, object> { { "pid", window.ToInt32() }, { "name", name.Trim() }, { "icon", icon }, { "active", window == front }, { "kind", BrowserKind(program) } };
                 seen[identity] = entry;
                 found[name + "\n" + identity] = entry;
                 listed.Add(window.ToInt32());
@@ -231,29 +231,36 @@ namespace Palmpad
             Raise((IntPtr)window);
         }
 
-        static bool IsChrome(string program)
+        /// "chrome" or "edge" for those browsers, otherwise "".
+        static string BrowserKind(string program)
         {
-            return program.EndsWith("\\chrome.exe", StringComparison.OrdinalIgnoreCase);
+            return program.EndsWith("\\chrome.exe", StringComparison.OrdinalIgnoreCase) ? "chrome"
+                : program.EndsWith("\\msedge.exe", StringComparison.OrdinalIgnoreCase) ? "edge" : "";
         }
 
-        /// Chrome's path if the window is one of Chrome's, or else null.
-        public static string ChromeProgram(IntPtr window)
+        /// The browser's path if the window is one of Chrome's or Edge's, or else null.
+        public static string BrowserProgram(IntPtr window)
         {
             uint process;
             GetWindowThreadProcessId(window, out process);
             var program = ProgramOf(process);
-            return IsChrome(program) ? program : null;
+            return BrowserKind(program).Length > 0 ? program : null;
         }
 
-        /// Chrome's windows, the front one first.
-        public static List<IntPtr> ChromeWindows()
+        public static string Browser(IntPtr window)
+        {
+            return BrowserKind(BrowserProgram(window) ?? "");
+        }
+
+        /// One browser's windows, the front one first.
+        public static List<IntPtr> BrowserWindows(string browser)
         {
             var windows = new List<IntPtr>();
             EnumWindows((window, data) =>
             {
                 var kind = new StringBuilder(64);
                 GetClassName(window, kind, kind.Capacity);
-                if (IsWindowVisible(window) && kind.ToString() == "Chrome_WidgetWin_1" && Title(window).Length > 0 && ChromeProgram(window) != null)
+                if (IsWindowVisible(window) && kind.ToString() == "Chrome_WidgetWin_1" && Title(window).Length > 0 && browser.Length > 0 && Browser(window) == browser)
                     windows.Add(window);
                 return true;
             }, IntPtr.Zero);

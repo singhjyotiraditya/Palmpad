@@ -1,4 +1,4 @@
-// Chrome's page on the phone: its buttons, and the list of open tabs.
+// The Chrome and Edge pages on the phone: their buttons, and the list of open tabs.
 // Like Sources/Actions.swift, the phone can only name an action from a fixed list, and keys are
 // only sent once Chrome is confirmed to be the window in front.
 using System;
@@ -48,17 +48,17 @@ namespace Palmpad
         public static bool Run(int pid, string action, string text, Input input)
         {
             var window = (IntPtr)pid;
-            var program = Apps.ChromeProgram(window);
+            var program = Apps.BrowserProgram(window);
             if (program == null) return false;
-            if (input.DryRun) { Console.WriteLine("event: do chrome " + action + " " + text); return true; }
+            if (input.DryRun) { Console.WriteLine("event: do " + Apps.Browser(window) + " " + action + " " + text); return true; }
             if (text.Length > 4000) text = text.Substring(0, 4000);
 
             if (action == "front") return BringForward(window);
             if (action == "hide" || action == "quit")
             {
-                foreach (var one in Apps.ChromeWindows())
+                foreach (var one in Apps.BrowserWindows(Apps.Browser(window)))
                     if (action == "hide") ShowWindow(one, 6 /* minimise */);
-                    else PostMessage(one, 0x0010 /* close, so Chrome can still ask first */, IntPtr.Zero, IntPtr.Zero);
+                    else PostMessage(one, 0x0010 /* close, so the browser can still ask first */, IntPtr.Zero, IntPtr.Zero);
                 return true;
             }
             if (action == "search")
@@ -89,16 +89,16 @@ namespace Palmpad
             return true;
         }
 
-        /// Every tab of every ordinary window; Incognito windows are left out.
-        public static List<Dictionary<string, object>> Tabs()
+        /// Every tab of every ordinary window; Incognito and InPrivate windows are left out.
+        public static List<Dictionary<string, object>> Tabs(string browser)
         {
             shown.Clear();
             var list = new List<Dictionary<string, object>>();
             bool first = true;
-            foreach (var window in Apps.ChromeWindows()) // front window first
+            foreach (var window in Apps.BrowserWindows(browser)) // front window first
             {
                 var root = AutomationElement.FromHandle(window);
-                if (root.Current.Name.IndexOf("Incognito", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                if (root.Current.Name.IndexOf(browser == "edge" ? "InPrivate" : "Incognito", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                 var strip = root.FindFirst(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.Tab));
                 if (strip == null) continue;
                 var tabs = strip.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.ControlTypeProperty, ControlType.TabItem));
@@ -108,8 +108,8 @@ namespace Palmpad
                     bool selected = tab.TryGetCurrentPattern(SelectionItemPattern.Pattern, out pattern) && ((SelectionItemPattern)pattern).Current.IsSelected;
                     var id = (list.Count + 1).ToString();
                     shown[id] = new KeyValuePair<IntPtr, AutomationElement>(window, tab);
-                    // Chrome adds memory use to some names.
-                    var title = Regex.Replace(tab.Current.Name, @" - (High memory usage|Memory usage)( - [\d.,]+ [KMG]B)?$", "");
+                    // The browser adds memory use or sleep to some names.
+                    var title = Regex.Replace(tab.Current.Name, @" - (High memory usage|Memory usage|Sleeping)( - [\d.,]+ [KMG]B)?$", "");
                     list.Add(new Dictionary<string, object> { { "id", id }, { "title", title }, { "site", "" }, { "now", first && selected } });
                 }
                 first = false;

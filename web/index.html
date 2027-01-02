@@ -1178,15 +1178,19 @@ const strip = list => `<div class="strip tall">${list.map(([action, icon, name])
 const foot = window => `<div class="strip foot">${window ? `<button data-do="${window}">New window</button>` : ''}<button data-do="hide">Hide</button><button data-do="quit" class="quit">Quit</button></div>`;
 const watch = (note, look = '') => act('watch', 'monitor', 'Watch the screen', note, 'full ' + look);
 
-// Chrome: sites one tap away, each opening in a new tab.
+// Chrome and Edge: sites one tap away, each opening in a new tab.
 const sites = [['YouTube', 'https://www.youtube.com/'], ['Netflix', 'https://www.netflix.com/'], ['Prime Video', 'https://www.primevideo.com/'], ['NetMirror', 'https://net11.cc/home']];
 const siteButtons = () => '<h2>Sites</h2><div class="acts">' + sites.map(([name, url]) => `<button data-do="search" data-url="${url}">${I('media')}<span>${name}</span></button>`).join('') + '</div>';
 
-const pages = {
-  chrome: ['chrome.', () => ask('search', 'Search or go to a site', 'Open in a new tab', 'search')
-    + strip([['back', 'left', 'Back'], ['forward', 'right', 'Forward'], ['reload', 'refresh', 'Reload'], ['reopen', 'history', 'Reopen'], ['incognito', 'private', 'Incognito']])
+const isBrowser = kind => kind === 'chrome' || kind === 'edge';
+const browserPage = hidden => ask('search', 'Search or go to a site', 'Open in a new tab', 'search')
+    + strip([['back', 'left', 'Back'], ['forward', 'right', 'Forward'], ['reload', 'refresh', 'Reload'], ['reopen', 'history', 'Reopen'], ['incognito', 'private', hidden]])
     + siteButtons()
-    + `<h2>Open tabs <span id="tabCount"></span><button class="plus" data-do="newTab" aria-label="New tab">${I('add')}</button></h2><div class="tabs" id="tabList"></div>` + foot('new')],
+    + `<h2>Open tabs <span id="tabCount"></span><button class="plus" data-do="newTab" aria-label="New tab">${I('add')}</button></h2><div class="tabs" id="tabList"></div>` + foot('new');
+
+const pages = {
+  chrome: ['chrome.', () => browserPage('Incognito')],
+  edge: ['edge.', () => browserPage('InPrivate')],
   claude: ['claude.', () => compose('Claude', [['chat', 'Chat'], ['code', 'Claude Code']])
     + '<h2>Claude Code</h2><div class="acts">' + act('waiting', 'waiting', 'Waiting for you', 'Sessions that need your answer', 'full black') + act('continue', 'resume', 'Continue last session') + act('code', 'add', 'New session') + '</div>'
     + '<h2>On your Mac</h2><div class="acts">' + watch('Follow the answer from your phone') + '</div>' + foot()],
@@ -1223,7 +1227,7 @@ function openPage(app) {
     field.onblur = fit;
   }
   clearInterval(tabsTimer);
-  if (app.kind === 'chrome') {
+  if (isBrowser(app.kind)) {
     $('tabList').innerHTML = '<div class="note">Looking at your tabs. Your Mac may ask you to allow this.</div>';
     askTabs(); tabsTimer = setInterval(() => { if (!document.hidden) askTabs(); }, 3000);
   }
@@ -1247,7 +1251,7 @@ function did(m) {
   $('appBody').querySelectorAll('.busy').forEach(b => b.classList.remove('busy'));
   now.after?.(m.ok);
   if (!m.ok && page) appSays(problems[m.a] ?? "That didn't work on your Mac");
-  if (page?.kind === 'chrome') askTabs();
+  if (isBrowser(page?.kind)) askTabs();
 }
 const problems = {
   back: 'Nothing to go back to', forward: 'Nothing to go forward to', reopen: 'No closed tab to reopen',
@@ -1326,10 +1330,10 @@ function putQuestion(form) {
 
 // Chrome: your open tabs.
 let shownTabs = '';
-function askTabs() { if (page?.kind === 'chrome') send({ t: 'tabs', pid: page.pid }); }
+function askTabs() { if (isBrowser(page?.kind)) send({ t: 'tabs', pid: page.pid }); }
 function showTabs(m) {
   const list = $('tabList');
-  if (page?.kind !== 'chrome' || !list) return;
+  if (!isBrowser(page?.kind) || !list) return;
   const signature = JSON.stringify(m);
   if (signature === shownTabs && !list.querySelector('.note')) return;
   shownTabs = signature;
@@ -1346,7 +1350,7 @@ function showTabs(m) {
     const row = document.createElement('div');
     const show = document.createElement('button'), title = document.createElement('span'), site = document.createElement('small');
     show.className = tab.now ? 'tab now' : 'tab';
-    title.textContent = tab.title || 'New tab'; site.textContent = tab.site || 'Chrome';
+    title.textContent = tab.title || 'New tab'; site.textContent = tab.site || (page.kind === 'edge' ? 'Edge' : 'Chrome');
     show.append(title, site);
     show.onclick = () => send({ t: 'tab', a: 'show', id: tab.id });
     const shut = document.createElement('button');
