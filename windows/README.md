@@ -18,7 +18,7 @@ Hold Chrome or Edge in the Apps tab for its buttons (search, back, forward, relo
 
 Palmpad checks GitHub for a newer release when it starts and every six hours. When there is one, a round download button appears in its window; clicking it downloads the new `Palmpad.exe`, checks it against the release, and restarts.
 
-On every other screen, a floating button (or a diagonal swipe up) opens a pop-up trackpad; a quick diagonal swipe down closes it. The screen button on the Trackpad tab shows the PC's screen on the phone. Tap it to click there.
+On every other screen, a floating button (or a diagonal swipe up) opens a pop-up trackpad; the cross or a quick diagonal swipe down closes it. Both trackpads have a bar that types into whatever field is focused on the computer, with an Enter button. The screen button on the Trackpad tab shows the PC's screen on the phone. Tap it to click there.
 
 ## Not yet
 
