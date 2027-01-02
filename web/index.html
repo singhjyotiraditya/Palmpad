@@ -69,6 +69,15 @@
   #hint svg { width:48px; height:48px; margin-bottom:12px; color:var(--ink); stroke-width:1.25; }
   #hint strong { font-size:20px; line-height:26px; font-weight:700; color:var(--text); }
   #hint.gone { opacity:0; }
+  /* A trackpad that floats over every other screen. */
+  #miniToggle, #mini { position:absolute; bottom:calc(env(safe-area-inset-bottom) + 84px); z-index:5; }
+  #miniToggle { right:calc(12px + env(safe-area-inset-right)); width:56px; height:56px; border:0; border-radius:28px; background:#000; color:#fff; display:flex; align-items:center; justify-content:center; box-shadow:0 10px 28px rgba(0,0,0,.3); }
+  #miniToggle svg { width:26px; height:26px; }
+  #mini { left:8px; right:8px; height:min(44%, 380px); overflow:hidden; touch-action:none; display:flex; align-items:center; justify-content:center; border-radius:32px; background:var(--card); color:rgba(0,0,0,.35); font-size:13px; box-shadow:0 14px 44px rgba(0,0,0,.28); animation:enter 300ms var(--out) both; }
+  #mini[hidden] { display:none; }
+  body[data-tab="trackpad"] #miniToggle, body[data-tab="trackpad"] #mini { display:none; }
+  body:not([data-tab="trackpad"]) section.on, body:not([data-tab="trackpad"]) .sheetBody { padding-bottom:76px; }
+  body.typing #miniToggle, body.typing #mini { bottom:12px; }
   .touch { position:absolute; left:-36px; top:-36px; width:72px; height:72px; pointer-events:none; }
   .touch::after { content:""; position:absolute; inset:0; border-radius:50%; background:rgba(0,0,0,.09); animation:press 250ms var(--out); transition:opacity 250ms ease, transform 250ms var(--out); }
   .touch.gone::after { opacity:0; transform:scale(1.25); }
@@ -435,6 +444,9 @@
     </div>
   </section>
 </main>
+
+<button id="miniToggle" aria-label="Open the pop-up trackpad"><svg aria-hidden="true"><use href="#i-trackpad"/></svg></button>
+<div id="mini" role="group" aria-label="Pop-up trackpad. Swipe down diagonally to close" hidden>Tap to click</div>
 
 <nav>
   <button data-tab="trackpad" class="on"><svg aria-hidden="true"><use href="#i-trackpad"/></svg><span>Trackpad</span></button>
@@ -892,8 +904,8 @@ tickable(pad);
 const touches = new Map();
 function showTouch(e) {
   let dot = touches.get(e.pointerId);
-  if (!dot) { dot = document.createElement('i'); dot.className = 'touch'; pad.append(dot); touches.set(e.pointerId, dot); }
-  const box = pad.getBoundingClientRect();
+  if (!dot) { dot = document.createElement('i'); dot.className = 'touch'; e.currentTarget.append(dot); touches.set(e.pointerId, dot); }
+  const box = e.currentTarget.getBoundingClientRect();
   dot.style.transform = `translate(${e.clientX - box.left}px, ${e.clientY - box.top}px)`;
 }
 function hideTouch(e) {
@@ -904,7 +916,7 @@ function hideTouch(e) {
   setTimeout(() => dot.remove(), 220);
 }
 
-pad.addEventListener('pointerdown', e => {
+function touchDown(e) {
   e.preventDefault();
   // Captured where the finger landed, so the tap still ends on the pad's label.
   try { e.target.setPointerCapture(e.pointerId); } catch {}
@@ -912,15 +924,15 @@ pad.addEventListener('pointerdown', e => {
   $('hint').classList.add('gone');
   if (!fingers.size) {
     gesture = { start: e.timeStamp, most: 0, travel: 0, mode: null, dragging: false,
-                afterTap: e.timeStamp - lastTap < 280, from: null, spread: 0, zoomed: 0 };
+                afterTap: e.timeStamp - lastTap < 280, from: null, spread: 0, zoomed: 0, x: e.clientX, y: e.clientY };
   }
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY, t: e.timeStamp });
   gesture.most = Math.max(gesture.most, fingers.size);
   gesture.from = center();
   gesture.spread = gesture.zoomed = spread();
-});
+}
 
-pad.addEventListener('pointermove', e => {
+function touchMove(e) {
   const finger = fingers.get(e.pointerId);
   if (!finger || !gesture) return;
   showTouch(e);
@@ -958,7 +970,7 @@ pad.addEventListener('pointermove', e => {
       else if (y < 0) send({ t: 'mission' });
     }
   }
-});
+}
 
 function lift(e, cancelled) {
   hideTouch(e);
@@ -967,13 +979,46 @@ function lift(e, cancelled) {
   const g = gesture; gesture = null;
   flush();
   if (g.dragging) { send({ t: 'up' }); tick(); return; }
+  // A quick diagonal flick down closes the pop-up. Slower strokes only move the pointer.
+  if (!cancelled && e.currentTarget === $('mini') && g.most === 1 && e.timeStamp - g.start < 300
+      && isDiagonal(e.clientX - g.x, e.clientY - g.y, 90) && e.clientY > g.y) { showMini(false); return; }
   const tap = !cancelled && e.timeStamp - g.start < 300 && g.travel < 10 * g.most && !g.mode;
   if (!tap) return;
   if (g.most === 1) { send({ t: 'click', b: 'left' }); lastTap = e.timeStamp; }
   else if (g.most === 2) { send({ t: 'click', b: 'right' }); tick(); }
 }
-pad.addEventListener('pointerup', e => lift(e, false));
-pad.addEventListener('pointercancel', e => lift(e, true));
+for (const surface of [pad, $('mini')]) {
+  surface.addEventListener('pointerdown', touchDown);
+  surface.addEventListener('pointermove', touchMove);
+  surface.addEventListener('pointerup', e => lift(e, false));
+  surface.addEventListener('pointercancel', e => lift(e, true));
+}
+tickable($('mini'));
+
+// ---- Pop-up trackpad ----
+// Open it with the button or a diagonal swipe up; close it with a diagonal swipe down.
+// A swipe up that starts on a pad moves the pointer instead.
+function isDiagonal(x, y, least) {
+  const slope = Math.abs(y) / Math.abs(x);
+  return Math.abs(x) >= least && Math.abs(y) >= least && slope >= 0.5 && slope <= 2;
+}
+function showMini(open) {
+  $('mini').hidden = !open;
+  $('miniToggle').hidden = open;
+}
+$('miniToggle').onclick = () => showMini(true);
+let swipe = null;
+document.addEventListener('touchstart', e => {
+  const from = e.touches[0];
+  swipe = e.touches.length === 1 && !e.target.closest('#pad, #mini, #preview, input[type="range"]')
+    ? { x: from.clientX, y: from.clientY, t: e.timeStamp } : null;
+}, { passive: true });
+document.addEventListener('touchend', e => {
+  const start = swipe; swipe = null;
+  if (!start || document.body.dataset.tab === 'trackpad' || e.timeStamp - start.t > 600) return;
+  const x = e.changedTouches[0].clientX - start.x, y = e.changedTouches[0].clientY - start.y;
+  if (isDiagonal(x, y, 60)) showMini(y < 0);
+}, { passive: true });
 document.addEventListener('gesturestart', e => e.preventDefault());
 document.addEventListener('contextmenu', e => e.preventDefault());
 

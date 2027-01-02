@@ -16,7 +16,7 @@ Trackpad and gestures, typing, shortcuts (Cmd becomes Ctrl), media keys, browser
 Task View, open apps and any Start menu app, volume, laptop screen brightness, keep awake, sleep displays, lock. The Keyboard tab has a button for Windows voice typing (PC microphone).
 Hold Chrome or Edge in the Apps tab for its buttons (search, back, forward, reload, tabs, Incognito or InPrivate) and your open tabs.
 
-The screen button on the Trackpad tab shows the PC's screen on the phone. Tap it to click there.
+On every other screen, a floating button (or a diagonal swipe up) opens a pop-up trackpad; a quick diagonal swipe down closes it. The screen button on the Trackpad tab shows the PC's screen on the phone. Tap it to click there.
 
 ## Not yet
 
