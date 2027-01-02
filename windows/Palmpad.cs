@@ -30,14 +30,29 @@ namespace Palmpad
             if (args.Length > 0 && args[0] == "--tabs")
             {
                 // Counts only: tab titles are private.
-                var tabs = Chrome.Tabs();
-                Console.WriteLine("windows " + Apps.ChromeWindows().Count + ", tabs " + tabs.Count + ", in front " + tabs.FindAll(t => (bool)t["now"]).Count);
+                foreach (var browser in new[] { "chrome", "edge" })
+                {
+                    var tabs = Chrome.Tabs(browser);
+                    Console.WriteLine(browser + ": windows " + Apps.BrowserWindows(browser).Count + ", tabs " + tabs.Count + ", in front " + tabs.FindAll(t => (bool)t["now"]).Count);
+                }
+                return 0;
+            }
+            if (args.Length > 0 && args[0] == "--screen")
+            {
+                // Takes one preview picture and says only how big it is.
+                Rectangle rect;
+                SizeF visible;
+                var clock = System.Diagnostics.Stopwatch.StartNew();
+                var jpeg = Preview.Capture(false, 1, false, out rect, out visible);
+                var captured = clock.ElapsedMilliseconds;
+                Secret.SealBytes(NewToken(), "screen:test", 1, jpeg);
+                Console.WriteLine("area " + rect.Width + "x" + rect.Height + ", " + jpeg.Length / 1024 + " KB, capture " + captured + " ms, scramble " + (clock.ElapsedMilliseconds - captured) + " ms");
                 return 0;
             }
             if (args.Length > 1 && args[0] == "--picture")
             {
                 // Draws the pairing window to a file, with a made-up code, to check the design.
-                var sample = "http://192.168.1.5:8765/#0123456789abcdef0123456789abcdef";
+                var sample = "http://my-laptop.local:8765/#0123456789abcdef0123456789abcdef";
                 using (var picture = new Bitmap(744, 1034))
                 using (var code = Qr.Image(sample, 8))
                 {
@@ -154,7 +169,6 @@ namespace Palmpad
     static class Page
     {
         const string HideStyle =
-            "#previewToggle, #zoomToggle, #preview, " +
             ".toggle[data-set=\"wifi\"], .toggle[data-set=\"bluetooth\"], .toggle[data-set=\"dark\"], .toggle[data-set=\"night\"] " +
             "{ display:none !important; }\n</style>";
 
@@ -163,8 +177,8 @@ namespace Palmpad
             // Windows only: starts Win+H, which listens through the PC's microphone.
             { "<h2>Edit</h2>", "<button data-send='{\"t\":\"voice\"}' class=\"wide\"><svg aria-hidden=\"true\"><use href=\"#i-chat\"/></svg>Voice typing (PC mic)</button>\n    <h2>Edit</h2>" },
             { "</style>", HideStyle },
-            { "<dt>Tap the preview</dt><dd>Click there</dd>", "" },
-            { "<dt>Hold the preview</dt><dd>Right click there</dd>", "" },
+            { "To see your screen: on the Mac, allow Palmpad in System Settings → Privacy & Security → Screen & System Audio Recording, then quit and reopen Palmpad.",
+              "No picture of the screen. Windows does not allow one while the PC is locked." },
             { "Mission Control", "Task View" },
             { ">Spotlight<", ">Search<" },
             { "your Mac", "your PC" },
@@ -223,6 +237,7 @@ namespace Palmpad
         public uint Secrets; // how many scrambled messages have been sent, only touched on the Apps thread
         public readonly string Nonce = Program.NewToken();
         readonly object writing = new object();
+        public readonly Preview Preview = new Preview();
 
         public void Write(byte[] data)
         {
@@ -471,7 +486,23 @@ namespace Palmpad
                     client.Send("t", "apps", "list", Apps.List());
                 });
             }
-            else if (type == "tabs") Apps.Later(() => SendTabs(client));
+            else if (type == "frame")
+            {
+                object full;
+                m.TryGetValue("full", out full);
+                client.Preview.Send(client, Token, full is bool && (bool)full, Input.Number(m, "ratio"), input.DryRun);
+            }
+            else if (type == "tapAt")
+            {
+                Point spot;
+                if (client.Preview.Spot((uint)Input.Number(m, "id", int.MaxValue), Input.Number(m, "x"), Input.Number(m, "y"), out spot))
+                    input.ClickAt(spot, Text(m, "b") == "right");
+            }
+            else if (type == "tabs")
+            {
+                int window = (int)Input.Number(m, "pid", int.MaxValue);
+                Apps.Later(() => SendTabs(client, window));
+            }
             else if (type == "tab")
             {
                 var action = Text(m, "a");
@@ -497,9 +528,9 @@ namespace Palmpad
             return true;
         }
 
-        void SendTabs(Client client)
+        void SendTabs(Client client, int window)
         {
-            var message = new Dictionary<string, object> { { "t", "tabs" }, { "list", Chrome.Tabs() } };
+            var message = new Dictionary<string, object> { { "t", "tabs" }, { "list", Chrome.Tabs(Apps.Browser((IntPtr)window)) } };
             client.Send("t", "secret", "d", Secret.Seal(Token, client.Nonce, ++client.Secrets, new JavaScriptSerializer().Serialize(message)));
         }
 
@@ -620,6 +651,17 @@ namespace Palmpad
             wheelX -= x;
             if (y != 0) Native.Mouse(0x0800, 0, 0, y);
             if (x != 0) Native.Mouse(0x1000, 0, 0, x);
+        }
+
+        /// A tap on the screen preview.
+        public void ClickAt(Point spot, bool right)
+        {
+            lock (gate)
+            {
+                if (DryRun) Log("at " + spot.X + " " + spot.Y);
+                else Cursor.Position = spot;
+                Click(right);
+            }
         }
 
         void Click(bool right)

@@ -5,6 +5,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
 using System.Reflection;
@@ -110,6 +111,7 @@ namespace Palmpad
         Bitmap code;
         int phones;
         bool quitting;
+        bool byNumber; // the QR code holds the PC's name, unless the phone can't find it that way
 
         public PairingForm(Server server)
         {
@@ -131,6 +133,12 @@ namespace Palmpad
             tray.ContextMenu = new ContextMenu(new[]
             {
                 new MenuItem("Show QR code", delegate { Reveal(); }),
+                new MenuItem("Phone can't connect? Use the IP address", (item, e) =>
+                {
+                    byNumber = ((MenuItem)item).Checked = !byNumber;
+                    Redraw(true);
+                    Reveal();
+                }),
                 new MenuItem("Quit Palmpad", delegate { quitting = true; Close(); }),
             });
             tray.DoubleClick += delegate { Reveal(); };
@@ -189,7 +197,9 @@ namespace Palmpad
             if (force || now != address)
             {
                 address = now;
-                url = now == null ? "" : "http://" + now + ":" + Program.DefaultPort + "/#" + server.Token;
+                // The name stays the same when the router hands out a new IP address.
+                var host = byNumber ? now : Dns.GetHostName().ToLowerInvariant() + ".local";
+                url = now == null ? "" : "http://" + host + ":" + Program.DefaultPort + "/#" + server.Token;
                 if (code != null) code.Dispose();
                 code = now == null ? null : Qr.Image(url, 8);
             }

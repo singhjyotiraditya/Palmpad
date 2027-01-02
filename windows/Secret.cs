@@ -1,4 +1,4 @@
-// ChaCha20-Poly1305, so others on the Wi-Fi can't read your tab titles. Matches sendSecret in Server.swift.
+// ChaCha20-Poly1305, so others on the Wi-Fi can't read your tab titles or see your screen. Matches sendSecret in Server.swift.
 using System;
 using System.Numerics;
 using System.Security.Cryptography;
@@ -64,16 +64,22 @@ namespace Palmpad
             return tag;
         }
 
-        /// The sealed message as the page expects it: its number, the scrambled text, then the seal.
         public static string Seal(string token, string nonce, uint count, string json)
+        {
+            return Convert.ToBase64String(SealBytes(token, "secret:" + nonce, count, Encoding.UTF8.GetBytes(json)));
+        }
+
+        /// The sealed message as the page expects it: its number, the scrambled data, then the seal.
+        /// The key comes from the pairing code and the label, and a count is never used twice with one key.
+        public static byte[] SealBytes(string token, string label, uint count, byte[] data)
         {
             byte[] key;
             using (var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(token)))
-                key = hmac.ComputeHash(Encoding.UTF8.GetBytes("secret:" + nonce));
+                key = hmac.ComputeHash(Encoding.UTF8.GetBytes(label));
             var number = new byte[] { (byte)(count >> 24), (byte)(count >> 16), (byte)(count >> 8), (byte)count };
             var once = new byte[12];
             Array.Copy(number, 0, once, 8, 4);
-            var hidden = ChaCha20(key, once, Encoding.UTF8.GetBytes(json), 1);
+            var hidden = ChaCha20(key, once, data, 1);
 
             int padded = (hidden.Length + 15) / 16 * 16;
             var sealedData = new byte[padded + 16];
@@ -85,7 +91,7 @@ namespace Palmpad
             number.CopyTo(message, 0);
             hidden.CopyTo(message, 4);
             tag.CopyTo(message, 4 + hidden.Length);
-            return Convert.ToBase64String(message);
+            return message;
         }
     }
 }

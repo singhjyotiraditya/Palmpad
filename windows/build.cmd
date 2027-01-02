@@ -10,4 +10,4 @@ for %%f in (fonts\*.ttf) do call set FONTS=%%FONTS%% /resource:%%f,%%~nxf
   /r:System.Windows.Forms.dll /r:System.Drawing.dll /r:System.Web.Extensions.dll /r:System.Management.dll /r:Microsoft.CSharp.dll /r:System.Numerics.dll %FONTS% ^
   /r:%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\WPF\UIAutomationClient.dll /r:%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\WPF\UIAutomationTypes.dll /r:%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\WPF\WindowsBase.dll ^
   /resource:..\web\index.html,index.html /resource:..\assets\AppIcon.icns,AppIcon.icns ^
-  Palmpad.cs Windows.cs Qr.cs Pairing.cs Apps.cs Display.cs Chrome.cs Secret.cs
+  Palmpad.cs Windows.cs Qr.cs Pairing.cs Apps.cs Display.cs Chrome.cs Secret.cs Preview.cs
